@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Writing: learn to write English in the air</title>
+<meta name="description" content="Pupils write English letters and words in the air with one finger. The camera follows the hand, draws the line and checks every letter, in print or cursive. Everything runs in the browser.">
+<meta name="theme-color" content="#17307a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Air Writing: learn to write English in the air">
+<meta property="og:description" content="Raise a finger, write a word in the air, and see every letter checked. Print or cursive, right in the browser.">
+<meta property="og:url" content="https://air-writing.vercel.app/">
+<meta property="og:image" content="https://air-writing.vercel.app/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<main id="home">
+  <div class="page">
+    <h1><span class="sr">Air Writing</span><canvas id="title" aria-hidden="true"></canvas></h1>
+    <p class="lead">Write English in the air with your hand. The camera draws the line.</p>
+
+    <form id="setup">
+      <div class="left">
+        <fieldset class="lessons">
+          <legend>Lesson</legend>
+          <div id="lessons"></div>
+        </fieldset>
+
+        <div id="mine-box" hidden>
+          <label for="mine">Your words, one on each line</label>
+          <textarea id="mine" rows="4" spellcheck="false" maxlength="2000" placeholder="hello&#10;friend&#10;happy"></textarea>
+        </div>
+      </div>
+
+      <fieldset class="styles">
+        <legend>Handwriting</legend>
+        <label><input type="radio" name="style" value="print" checked><span><b>Print</b><canvas data-style="print" aria-hidden="true"></canvas></span></label>
+        <label><input type="radio" name="style" value="cursive"><span><b>Cursive</b><canvas data-style="cursive" aria-hidden="true"></canvas></span></label>
+      </fieldset>
+
+      <fieldset class="levels" id="levels">
+        <legend>How the pupil writes</legend>
+        <label><input type="radio" name="level" value="look" checked><span><b>Look</b> See the word above, then write it</span></label>
+        <label><input type="radio" name="level" value="listen"><span><b>Listen</b> Hear the word, then write it</span></label>
+      </fieldset>
+
+      <p id="in-app" class="note" hidden>To use the camera, open this page in Chrome, Edge or Safari: use the menu of this app, then “Open in browser”.</p>
+      <button class="start" type="submit">Start the camera</button>
+      <p id="home-note" class="note" role="alert"></p>
+    </form>
+    <p class="privacy local">Camera video stays on this computer. Only the drawn line is sent out, to be read.</p>
+    <p class="privacy web">Camera video and writing stay on this device. Nothing is uploaded.
+      Built by <a href="https://mohamed-islam-showcase.vercel.app/">Mohamed Islam</a> for his father’s English classes. <a href="https://github.com/eng-Islam-Mohamed/air-writing">Source code</a></p>
+  </div>
+</main>
+
+<section id="stage" hidden aria-label="Writing screen">
+  <video id="camera" playsinline muted></video>
+  <canvas id="paper"></canvas>
+
+  <div class="top">
+    <div class="card" id="card">
+      <span id="picture" aria-hidden="true"></span>
+      <div><p id="task"></p><canvas id="board" role="img"></canvas></div>
+      <button id="say" type="button" aria-label="Say it again" title="Say it again (S)">🔊</button>
+    </div>
+    <div id="answer" role="status" hidden>
+      <p id="answer-title"></p>
+      <p id="answer-text"></p>
+      <p id="answer-note"></p>
+      <button id="accept" type="button">Count it as correct</button>
+    </div>
+  </div>
+
+  <div class="air" id="air">
+    <button type="button" data-do="check" class="check"><i>✓</i>Check</button>
+    <button type="button" data-do="next"><i>➜</i>Next</button>
+    <button type="button" data-do="undo"><i>↶</i>Undo</button>
+    <button type="button" data-do="clear"><i>✕</i>Clear</button>
+  </div>
+
+  <div class="corner">
+    <button id="stars" type="button" title="Start the stars again from zero">⭐ <span>0</span></button>
+    <button id="tools-open" type="button">Settings</button>
+    <button id="leave" type="button">Lessons</button>
+  </div>
+  <p id="hint" role="status"></p>
+</section>
+
+<dialog id="tools">
+  <h2>Settings</h2>
+  <fieldset>
+    <legend>To write, the pupil</legend>
+    <label><input type="radio" name="gesture" value="point" checked> raises one finger, opens the hand to stop</label>
+    <label><input type="radio" name="gesture" value="pinch"> pinches thumb and finger, opens them to stop</label>
+  </fieldset>
+  <label class="row">Camera <select id="cameras"></select></label>
+  <label><input type="checkbox" id="sound" checked> Speak words aloud</label>
+  <details>
+    <summary>Keyboard keys</summary>
+    <dl><dt>Enter</dt><dd>Check</dd><dt>N</dt><dd>Next</dd><dt>U</dt><dd>Undo</dd><dt>C</dt><dd>Clear</dd><dt>S</dt><dd>Say it</dd><dt>F</dt><dd>Full screen</dd></dl>
+  </details>
+  <form method="dialog"><button>Close settings</button></form>
+</dialog>
+</body>
+</html>

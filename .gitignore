@@ -1,0 +1,7 @@
+# Private: the OpenRouter key, and voices made for words typed on this computer.
+.env
+/voice/
+
+runtime/
+node_modules/
+.vercel/

@@ -1,0 +1,6 @@
+* text=auto
+*.bat text eol=crlf
+*.wasm binary
+*.task binary
+*.mp3 binary
+public/vendor/** -text linguist-vendored

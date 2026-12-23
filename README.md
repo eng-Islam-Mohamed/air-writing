@@ -64,7 +64,7 @@ The web edition is a static site with no key and no server code, so it costs not
 
 `npm test` checks the letters of both styles, right and wrong words, the tips, the voice clips and the local server. It needs no packages.
 
-I also measured the program on films made by a script, where the true position of the finger is known:
+I also measured the program on films and handwriting made by a script, where the right answer is known:
 
 | Measured | Result |
 |---|---|
@@ -74,7 +74,7 @@ I also measured the program on films made by a script, where the true position o
 | Other cursive words that were refused | 384 of 384 |
 | Joined words read by the AI reader | 48 of 48 |
 
-These films are cleaner than a real classroom. They show where the limits are, they do not replace pupils.
+A script writes more neatly than a child. These numbers show where the limits are; they do not replace a real classroom.
 
 ## Limits
 

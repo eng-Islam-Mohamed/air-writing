@@ -2,7 +2,7 @@
 
 **Pupils write English in the air with one finger. The camera follows the hand, draws the line, and every letter is checked, in print or cursive.**
 
-[**Try it: air-writing.vercel.app**](https://air-writing.vercel.app) · nothing to install, nothing is uploaded · tested in Chrome
+[**Try it: air-writing-studio.vercel.app**](https://air-writing-studio.vercel.app) · nothing to install, nothing is uploaded · tested in Chrome
 
 ![A hand writes the word apple in cursive in the air, and the program answers: Excellent!](docs/demo.gif)
 

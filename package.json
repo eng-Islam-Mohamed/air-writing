@@ -4,7 +4,7 @@
   "description": "Pupils write English letters and words in the air. The camera follows the finger and every letter is checked.",
   "author": "Mohamed Islam Benaboud",
   "repository": "github:eng-Islam-Mohamed/air-writing",
-  "homepage": "https://air-writing.vercel.app",
+  "homepage": "https://air-writing-studio.vercel.app",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },

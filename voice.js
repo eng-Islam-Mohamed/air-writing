@@ -16,7 +16,7 @@ const making = new Map();
 const NAMES = { K: "Kay", U: "You", Y: "Why", Z: "Zed" };
 const script = (text) => text.replace(/\b[KUYZ]\b/g, (c) => NAMES[c]).replace(/([a-z])$/i, "$1.");
 
-export const speakable = (text) => typeof text === "string" && /^[A-Za-z][A-Za-z' .,!]{0,59}$/.test(text);
+export const speakable = (text) => typeof text === "string" && /^[A-Za-z][A-Za-z' .,!?]{0,59}$/.test(text);
 const fileFor = (text) => path.join(FOLDER, clipName(text));
 
 export async function savedClip(text) {

@@ -27,9 +27,13 @@ export const LESSONS = [
   { id: "school", name: "School", sample: "✏️", items: pairs("pen:🖊️ book:📖 bag:🎒 ruler:📏 pencil:✏️ paper:📄 clock:🕒 school:🏫 teacher:🧑‍🏫") },
   { id: "colours", name: "Colours", sample: "🎨", items: pairs("red:🟥 blue:🟦 green:🟩 yellow:🟨 orange:🟧 brown:🟫 black:⬛ white:⬜ purple:🟪") },
   { id: "numbers", name: "Numbers", sample: "1 2 3", items: pairs("one:1 two:2 three:3 four:4 five:5 six:6 seven:7 eight:8 nine:9 ten:10") },
+  { id: "pictures", name: "My pictures", sample: "🖼️", items: [], own: true },
   { id: "mine", name: "My words", sample: "✍️", items: [] },
   { id: "free", name: "Free writing", sample: "💬", items: [{ text: "", picture: "" }], free: true },
 ];
+
+/* In "Guess" the pupil sees only a picture, so every word of the lesson needs one. */
+export const canGuess = (lesson) => lesson.id === "pictures" || (typeof lesson.items !== "function" && lesson.items.length > 0 && lesson.items.every((i) => i.picture && i.text.length > 1));
 
 /* What the program says about the writing. Each sentence is shown and also spoken. */
 export const PRAISE = ["Well done!", "Excellent!", "Great writing!"];
@@ -39,6 +43,7 @@ export const SAY = {
   wrongLetter: "This is not the letter. Try again.",
   unclear: "I cannot read it. Write bigger.",
 };
+export const ASK = "What is it?";
 export const again = (letter) => `Write the letter ${letter.toUpperCase()} again.`;
 
 // One tip at a time. A pair is: about one letter, about the whole word.
@@ -64,7 +69,7 @@ const ONE = {
   space: "Leave a little space between the letters.",
 };
 export const tipText = (tip, whole) => (Array.isArray(ONE[tip]) ? ONE[tip][whole ? 1 : 0] : ONE[tip]);
-const PHRASES = [...PRAISE, ...Object.values(SAY), ...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(again), ...Object.values(ONE).flat()];
+const PHRASES = [ASK, ...PRAISE, ...Object.values(SAY), ...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(again), ...Object.values(ONE).flat()];
 
 /* Every sentence of the lessons has a recorded clip in the "voice" folder. */
 export const RECORDED = [...new Set([...PHRASES, ...LESSONS.flatMap((l) => (typeof l.items === "function" ? [] : l.items).map((i) => i.say ?? i.text))].filter(Boolean))];

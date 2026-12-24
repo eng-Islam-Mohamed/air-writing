@@ -1,6 +1,7 @@
-# Private: the OpenRouter key, and voices made for words typed on this computer.
+# Private: the OpenRouter key, voices made for words typed on this computer, and the teacher's pictures.
 .env
 /voice/
+/pictures/
 
 runtime/
 node_modules/

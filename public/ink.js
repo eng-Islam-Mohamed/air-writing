@@ -76,8 +76,13 @@ export class Ink {
     this.touchedAt = t;
   }
 
-  lift(now, byHand = false) {
+  // `cut` is the moment when the hand began to open. Nothing after it was meant to be drawn.
+  lift(now, byHand = false, cut = null) {
     if (!this.open) return;
+    if (cut !== null) {
+      this.touchedAt = Math.min(this.touchedAt, cut);
+      this.open.splice(Math.max(1, this.open.filter((p) => p.t < cut).length));
+    }
     if (byHand) {
       const pts = this.open, end = pts.at(-1), kept = pts.filter((p) => end.t - p.t >= TAIL_MS);
       if (this.touchedAt - pts[0].t < BLINK_MS) this.strokes.splice(this.strokes.indexOf(pts), 1);

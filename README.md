@@ -17,6 +17,8 @@ I built this for my father, who teaches English to young pupils. Writing on pape
 | **Finds the wrong letter** | Good letters turn green. The wrong one turns red, and the pupil writes only that one again. |
 | **Says why** | "It looks the other way. Turn it around." "Put the dot on top." "Join the letters." |
 | **Shows the movement** | A red pen writes the example in the order and direction taught at school, and slows down in the turns as a hand does. |
+| **Lets the pupil guess** | Only a picture is shown. The pupil thinks of the word and writes it. Help comes step by step, and less help wins more stars. |
+| **Takes the teacher's pictures** | On the teacher's computer, photos and their words become a lesson. They stay in a folder on that computer. |
 | **Speaks** | A young voice says each word, so the pupil can also write from hearing alone. |
 
 | Correct | One letter to write again |
@@ -41,7 +43,7 @@ flowchart LR
 
 **Following a fast hand.** MediaPipe finds 21 points on the hand, but a fast hand is only a smear in the picture and the tracker loses it. A second, much simpler eye takes over for that moment: it keeps a small copy of the hand and of the empty room, and looks for the place where that copy explains the new picture best ([`sight.js`](public/sight.js), [`hand.js`](public/hand.js)).
 
-**Pen up, pen down.** One raised finger writes, an open hand stops. The angles of the fingers are measured in 3D, so it works for both hands and for a hand that is turned a little.
+**Pen up, pen down.** One raised finger writes, and so does a hand that closes as if it held a pen or points straight at the screen. An open hand stops. The angles of the fingers are measured in 3D, so it works for both hands and for a hand that is turned a little.
 
 **Drawing the line.** Slow parts are steadied because there the shaking shows. Fast parts are left as seen. A curve through every point keeps round letters round ([`ink.js`](public/ink.js)).
 
@@ -55,6 +57,7 @@ flowchart LR
 |---|---|---|
 | Hand tracking, checking, lessons, voice | yes | yes |
 | AI reader and free writing | no | yes, with an OpenRouter key |
+| Lessons made from the teacher's own pictures | no | yes |
 | Young voice for the teacher's own words | the voice of the browser | yes, made once and kept |
 | What leaves the device | nothing | only the drawn line, never the camera picture |
 

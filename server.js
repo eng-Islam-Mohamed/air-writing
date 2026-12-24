@@ -5,6 +5,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { ROOT, KEY, env, Problem, problemFor } from "./settings.js";
 import { speakable, savedClip, makeClip } from "./voice.js";
+import { readLessons, saveLessons, savePicture, pictureFile } from "./pictures.js";
 
 const PUBLIC = path.join(ROOT, "public");
 const PORT = Number(process.env.AIRWRITING_PORT || env.PORT) || 8765;
@@ -26,6 +27,7 @@ const HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
+  "Cross-Origin-Resource-Policy": "same-origin", // another site cannot show the teacher's pictures
   "Cache-Control": "no-cache",
 };
 
@@ -123,14 +125,18 @@ async function sendVoice(res, text) {
 
 async function api(req, res, url) {
   if (url.pathname === "/api/status") return json(res, 200, { app: "air-writing", reader: Boolean(KEY) });
-  const wantsVoice = url.pathname === "/api/voice";
-  if ((!wantsVoice && url.pathname !== "/api/read") || req.method !== "POST") return json(res, 404, { error: "missing" });
-  // Only our own page may spend the key.
+  const wantsVoice = url.pathname === "/api/voice", wantsPictures = url.pathname === "/api/pictures";
+  if (wantsPictures && req.method === "GET") return json(res, 200, { lessons: await readLessons() });
+  const known = wantsPictures ? ["POST", "PUT"] : wantsVoice || url.pathname === "/api/read" ? ["POST"] : [];
+  if (!known.includes(req.method)) return json(res, 404, { error: "missing" });
+  // Only our own page may spend the key or change the pictures.
   const origin = req.headers.origin;
   if (!origin || !HOSTS.has(origin.replace(/^http:\/\//, ""))) return json(res, 403, { error: "origin" });
   let body;
   try { body = JSON.parse(await readBody(req)); } catch (e) { throw e instanceof Problem ? e : new Problem("request", 400); }
   if (wantsVoice) return sendVoice(res, body?.text);
+  if (wantsPictures && req.method === "POST") return json(res, 200, { file: await savePicture(body?.image) });
+  if (wantsPictures) { await saveLessons(body?.lessons); return json(res, 200, { saved: true }); }
   if (!KEY) throw new Problem("nokey", 503);
   const { image, expected = "", style } = body ?? {};
   if (typeof image !== "string" || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(image) || typeof expected !== "string" || expected.length > 60) throw new Problem("request", 400);
@@ -141,8 +147,9 @@ async function api(req, res, url) {
 function serveFile(req, res, url) {
   let name;
   try { name = decodeURIComponent(url.pathname); } catch { return json(res, 400, { error: "request" }); }
-  const file = path.join(PUBLIC, name === "/" ? "index.html" : name);
-  if (!file.startsWith(PUBLIC + path.sep)) return json(res, 403, { error: "path" });
+  const own = name.startsWith("/pictures/"); // a picture of the teacher, kept outside the public folder
+  const file = own ? pictureFile(name.slice(10)) : path.join(PUBLIC, name === "/" ? "index.html" : name);
+  if (!file || (!own && !file.startsWith(PUBLIC + path.sep))) return json(res, 403, { error: "path" });
   fs.stat(file, (err, stat) => {
     if (err || !stat.isFile()) return json(res, 404, { error: "missing" });
     const cache = name.startsWith("/vendor/") || name.startsWith("/fonts/") ? { "Cache-Control": "max-age=604800" } : {};

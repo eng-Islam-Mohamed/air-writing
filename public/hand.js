@@ -8,6 +8,12 @@ const UP_MS = 110;   // how long an opened hand must last before it stops
 const LOST_MS = 350; // how long the hand may vanish before the pen lifts
 const FAST = 0.26;   // a hand that moves this part of its own size between two pictures is smeared
 const BLIND_MS = 900; // how long the quick eye alone may follow a smeared hand
+const ARMED_MS = 1500; // how long after it was open a hand may still close to write
+const FOLD_MS = 500;  // a finger that folds within this time stops the line. A slower one only leans forward
+const WAIT_MS = 800;  // how much of a line is kept while it is unclear if a closed hand is a fist
+const HABIT_MS = 1500; // a pupil who wrote with a raised finger this short ago will do so again
+const RISE_MS = 150; // a finger that is raised within this time starts a new line
+const SETTLE_MS = 250; // how long a finger that is still unfolding may keep the line waiting
 const BONES = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [0, 17, 18, 19, 20], [5, 9, 13, 17]];
 export { BONES };
 
@@ -40,7 +46,37 @@ function straight(world, base, joint, tip) {
   return Math.acos(Math.max(-1, Math.min(1, cos))) * 180 / Math.PI;
 }
 
-// Decides whether the hand is writing. `points` are in screen pixels, `world` in 3D metres.
+// How far the fingertips reach past their knuckles, along the hand, in the flat picture: about 1 for
+// a stretched finger, 0 or less for a folded one. A finger that points at the camera has almost no
+// length there, and its depth is only a guess, so for such a hand the flat picture is the safer one.
+export function reaches(p) {
+  const size = Math.max(away(p[WRIST], p[9]), away(p[5], p[17]) * 1.5) || 1;
+  const up = { x: (p[5].x + p[9].x + p[13].x + p[17].x) / 4 - p[WRIST].x, y: (p[5].y + p[9].y + p[13].y + p[17].y) / 4 - p[WRIST].y }, length = Math.hypot(up.x, up.y) || 1;
+  const reach = (knuckle, tip) => ((p[tip].x - p[knuckle].x) * up.x + (p[tip].y - p[knuckle].y) * up.y) / length / size;
+  return { index: reach(5, INDEX), others: Math.max(reach(9, 12), reach(13, 16)), hangs: up.y / size, palm: length / size };
+}
+
+// Where the pen point is, and how much the hand is closed (0 to 1). A raised finger writes with its tip.
+// The tip of a folded finger is hidden and jumps about in the picture, so a closed hand writes with
+// the middle of the finger end and the thumb that holds the pen, which stays much steadier.
+export function nib(p) {
+  const size = Math.max(away(p[WRIST], p[9]), away(p[5], p[17]) * 1.5) || 1, part = (v) => Math.max(0, Math.min(1, v));
+  const closed = part((0.3 - reaches(p).index) / 0.25), end = { x: (p[7].x + p[INDEX].x) / 2, y: (p[7].y + p[INDEX].y) / 2 };
+  const thumb = part((0.4 - away(p[THUMB], end) / size) / 0.2);
+  const mix = (k) => p[INDEX][k] * (1 - closed) + (p[7][k] + p[INDEX][k] + thumb * (p[THUMB][k] + 1.5 * p[6][k])) / (2 + 2.5 * thumb) * closed;
+  return { x: mix("x"), y: mix("y"), closed };
+}
+
+// Two closed hands. "pen": it holds a pen that is not there, so the thumb touches the end of the first
+// finger, and that finger reaches forward. "fist": the thumb lies across the other fingers and the
+// first finger is rolled in. Anything between the two is null.
+export function grasp(world) {
+  const d = (a, b) => Math.hypot(world[a].x - world[b].x, world[a].y - world[b].y, world[a].z - world[b].z), palm = d(WRIST, 9) || 1;
+  return { thumb: Math.min(d(THUMB, 6), d(THUMB, 7), d(THUMB, INDEX)) / palm, forward: (world[5].z - world[INDEX].z) / palm, angle: straight(world, 5, 6, 8) };
+}
+export const closedAs = ({ thumb, forward, angle }) => thumb < 0.24 && forward > 0.2 && angle > 48 ? "pen" : thumb > 0.13 && forward < 0.17 && angle < 50 ? "fist" : null;
+
+// Decides whether the finger is raised to write. `points` are in screen pixels, `world` in 3D metres.
 // `was` is the previous answer: it takes a clear movement to change it, so the line does not flicker.
 export function penTouches(points, world, gesture, was) {
   if (gesture === "pinch") {
@@ -55,7 +91,7 @@ export function penTouches(points, world, gesture, was) {
 }
 
 // A hand with all fingers stretched out. No smear ever looks like that, so it is always believed.
-const isOpen = (world) => Math.min(straight(world, 9, 10, 12), straight(world, 13, 14, 16)) > 135;
+const isOpen = ({ world, points }) => Math.min(straight(world, 9, 10, 12), straight(world, 13, 14, 16)) > 135 && reaches(points).others > 0.55;
 
 const EYE = 512; // pixels on each side of the picture given to the tracker
 const away = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -96,6 +132,18 @@ export class HandPen {
     this.slip = null;
     this.vague = false;
     this.opened = 0;
+    this.openAt = -Infinity; // when the hand was last seen open
+    this.folded = false;     // the finger was folded to stop the line
+    this.raises = 0;         // pictures of this line with a raised finger, less those without one
+    this.raisedAt = -Infinity; // when a raised finger was last seen
+    this.rises = 0;          // pictures since a closed hand began to raise its finger
+    this.began = {};         // how the line began: when, by a closed hand, and after the hand was open
+    this.waits = false;      // a line could have begun, but the finger was still unfolding
+    this.path = [];          // where a closed hand was, before it writes
+    this.grasps = [];        // how a closed hand looked in the last pictures, before it writes
+    this.leans = [];         // how far a raised finger reached, in the last moments
+    this.bends = [];         // how far the finger reached while it wrote, in the last moments
+    this.hold = null;        // where the pen point is in a closed hand, measured from its palm
     this.points = null;
     this.side = null;
     this.leftness = 0;
@@ -104,6 +152,7 @@ export class HandPen {
     this.place = null;  // where its middle is now, and how it moves from picture to picture
     this.move = { x: 0, y: 0 };
     this.odd = 0;
+    this.still = 0;     // how often a hand that was not believed was seen again at the same place
     this.stranger = null;
     this.seenAt = -Infinity;
     this.current = null;
@@ -195,7 +244,7 @@ export class HandPen {
     if (!last || now - this.seenAt > 250 || this.odd > 3) return true;
     const a = last.points, b = hand.points, size = handSize(b) / handSize(a);
     // A slow hand is sharp. Whatever it does then, it really does.
-    if (isOpen(hand.world) || (!this.smeared && away(b[9], this.place) < handSize(a) * FAST)) return true;
+    if (isOpen(hand) || (!this.smeared && away(b[9], this.place) < handSize(a) * FAST)) return true;
     const turn = (p) => Math.atan2(p[9].y - p[0].y, p[9].x - p[0].x), d = Math.abs(((turn(b) - turn(a)) * 180 / Math.PI + 540) % 360 - 180);
     const faces = (p) => Math.sign((p[5].x - p[0].x) * (p[17].y - p[0].y) - (p[5].y - p[0].y) * (p[17].x - p[0].x));
     return size > 0.62 && size < 1.6 && d < 50 && faces(a) === faces(b);
@@ -211,7 +260,10 @@ export class HandPen {
     const shift = this.spot ?? since, moved = last.points.map((p) => ({ x: p.x + shift.x, y: p.y + shift.y }));
     // A hand that changed its shape is believed when it is seen twice in the new shape.
     const twice = (h) => this.stranger && away(h.points[9], this.stranger.points[9]) < size * 0.5 && away(h.points[INDEX], this.stranger.points[INDEX]) < size * 0.5 && Math.abs(Math.log(handSize(h.points) / handSize(this.stranger.points))) < 0.2;
-    const right = (hand) => hand && (this.sameHand(hand, now) || twice(hand)) && (!this.spot || away(hand.points[9], moved[9]) < size * 0.8);
+    const still = (h) => twice(h) && away(h.points[9], this.stranger.points[9]) < size * 0.15;
+    // The quick eye can be wrong as well: when an open hand closes, it may take something else for it.
+    // When nothing moves any more, a hand that the tracker sees at one place again and again is there.
+    const right = (hand) => hand && (this.sameHand(hand, now) || twice(hand)) && (!this.spot || away(hand.points[9], moved[9]) < size * 0.8 || (this.still > 0 && speed < size * 0.1 && still(hand)));
 
     let view = this.around(moved, 4.2), hand = this.follow(view);
     if (right(hand)) {
@@ -234,6 +286,7 @@ export class HandPen {
       if (right(hand)) return hand;
     }
     if (doubtful) this.odd++;
+    this.still = doubtful && still(doubtful) ? this.still + 1 : 0;
     this.stranger = doubtful;
     return null;
   }
@@ -243,7 +296,9 @@ export class HandPen {
   // when that seems to happen, the palm is believed and the finger is not.
   fingerLost(hand, now) {
     const { last, place } = this;
-    if (!last || !place || now - this.seenAt > 250 || isOpen(hand.world)) return false;
+    if (!last || !place || now - this.seenAt > 250 || isOpen(hand)) return false;
+    // Only a raised finger can be lost. An open hand that closes, or a closed one, shows none.
+    if (this.gesture === "point" && !this.writes(last, true) && !(this.down && this.raises > 0) && now - this.raisedAt > HABIT_MS) return false;
     const size = handSize(last.points), a = last.points, b = hand.points;
     const reach = { x: b[INDEX].x - b[9].x, y: b[INDEX].y - b[9].y }, before = { x: a[INDEX].x - a[9].x, y: a[INDEX].y - a[9].y };
     const leap = away(reach, before) / size, length = fingerLength(b) / this.finger, sweep = away(b[9], place) / size;
@@ -259,9 +314,77 @@ export class HandPen {
 
   writes(hand, was = false) { return penTouches(hand.points, hand.world, this.gesture, was); }
 
+  // Pen down or pen up? A raised finger writes, and so does a hand that closes as if it held a pen or
+  // points straight at the screen. Once the line has begun it goes on, however the finger leans, until
+  // the hand opens or the finger is folded away. The answer is null while a closed hand may be a fist.
+  touches(hand, now) {
+    if (this.gesture === "pinch") return this.writes(hand, this.down);
+    const { index, others, hangs, palm } = reaches(hand.points), how = grasp(hand.world), as = closedAs(how);
+    // A finger that holds a pen can look straight in 3D. A raised one also reaches past the palm.
+    const raised = this.writes(hand, this.down) && !(as === "pen" && index < 0.3);
+    this.leans = this.leans.filter((l) => now - l.t < FOLD_MS);
+    // An open hand shows its whole palm. A closed one that seems to stretch its fingers beside a short
+    // palm is only smeared.
+    const closed = this.down ? this.raises <= 0 : this.grasps.length > 0;
+    if (others > 0.62 && !(closed && palm < 0.65 && others < 0.85)) {
+      this.openAt = now;
+      this.folded = false;
+      this.leans = this.grasps = [];
+      return false;
+    }
+    if (!this.down) this.raises = this.rises = 0;
+    else this.raises += raised ? 1 : -1;
+    if (raised) {
+      // A closed hand that quickly raises its finger was only resting. The line begins now.
+      const rises = this.down && this.began.closed && index > 0.6 && (this.rises || this.bends.some((b) => now - b.t < RISE_MS && b.index < 0.25));
+      this.rises = rises ? this.rises + 1 : 0;
+      this.folded = false;
+      if (index > 0.6) this.raisedAt = now;
+      this.grasps = [];
+      if (this.down) this.leans.push({ t: now, index });
+      return true;
+    }
+    if (this.down) {
+      // The hand of a raised finger was open a moment ago. Now it closes for the next line.
+      if (this.raises > 0 && now - this.openAt < 1000) return false;
+      // A closed hand in a fast sweep can look like a fist or like a raised finger for a moment. Only a
+      // finger that was raised for most of this line can be folded away.
+      if (this.raises > 0 && (as === "fist" || (index < 0.35 && this.leans.filter((l) => l.index - index > 0.5).length > 1))) this.folded = true;
+      return !this.folded;
+    }
+    if (this.folded || hangs > 0.3) { this.grasps = []; return false; }
+    // One picture may take a fist for a hand with a pen, or the other way round. Several together do not.
+    this.grasps = [...this.grasps, { ...how, others }].slice(-5);
+    const usual = (k) => { const v = this.grasps.map((g) => g[k]).sort((a, b) => a - b), n = v.length; return (v[(n - 1) >> 1] + v[n >> 1]) / 2; };
+    const seen = (kind) => this.grasps.filter((g) => closedAs(g) === kind).length;
+    // A hand that was open just now closes to write. One that was closed all the time may only be resting,
+    // so it must move first.
+    const armed = now - this.openAt < ARMED_MS, { x, y } = nib(hand.points);
+    this.path = [...this.path.filter((p) => now - p.t < WAIT_MS), { x, y, t: now }];
+    if (as === "pen" && others < 0.2 && seen("pen") > seen("fist")) return armed || away(this.path[0], { x, y }) > handSize(hand.points) * 0.2 ? true : null;
+    // A resting hand is only half closed: its fingers still reach past the palm.
+    if (!armed || usual("others") > 0.45) return as === "pen" ? null : false;
+    if (this.grasps.length < 4 || as === "fist" || usual("others") > 0.2) return null;
+    return closedAs({ thumb: usual("thumb"), forward: usual("forward"), angle: usual("angle") }) === "fist" ? null : true;
+  }
+
+  // When did the finger begin to fold or to stretch, before the pen was lifted at `end`? What it
+  // drew from then on was not meant.
+  restFrom(end) {
+    const early = this.bends.filter((b) => end - b.t > 150), usual = (early.length ? early : this.bends.slice(0, 2)).map((b) => b.index).sort((a, b) => a - b);
+    if (!usual.length) return null;
+    const middle = usual[usual.length >> 1];
+    let cut = null;
+    for (const b of this.bends.toReversed()) {
+      if (Math.abs(b.index - middle) < 0.12) break;
+      cut = b.t;
+    }
+    return cut;
+  }
+
   // Left and right hands are treated the same. A hand that is writing comes first, then the biggest.
   search(vw, vh, looks = 1) {
-    const views = searchViews(vw, vh), stir = looks > 1 && this.sight.stir(), score = (h) => handSize(h.points) * (this.writes(h) ? 3 : 1);
+    const views = searchViews(vw, vh), stir = looks > 1 && this.sight.stir(), score = (h) => handSize(h.points) * (this.writes(h) ? 3 : this.gesture === "point" && closedAs(grasp(h.world)) === "pen" ? 2 : 1);
     for (; looks > 0; looks--) {
       // The first look goes to the place where something moved.
       const side = (this.usual ?? vh * 0.2) * 4.2, view = stir && looks > 2 ? { x: stir.x - side / 2, y: stir.y - side / 2, side } : views[this.step++ % views.length];
@@ -269,6 +392,19 @@ export class HandPen {
       if (hands.length) { this.step = 0; return hands.reduce((a, b) => (score(b) > score(a) ? b : a)); }
     }
     return null;
+  }
+
+  // The pen point. A closed hand moves as one piece, so there the point may move only slowly within
+  // the hand: what shakes is the picture, not the pupil. In a fast sweep the fingers of a closed hand
+  // are smeared and may look stretched. Then only the palm is believed.
+  point() {
+    const p = this.points, { x, y, closed } = nib(p), palm = [0, 5, 9, 13, 17], middle = (k) => palm.reduce((sum, i) => sum + p[i][k], 0) / palm.length;
+    const at = { x: middle("x"), y: middle("y") }, { hold } = this, sweep = Math.hypot(this.move.x, this.move.y) / handSize(this.last.points);
+    if (!(this.down && hold?.closed > 0.5 && closed < hold.closed - 0.3 && sweep > 0.1)) {
+      const part = hold ? 1 - closed * 0.5 : 1, mix = (before, seen) => (before ?? 0) * (1 - part) + seen * part;
+      this.hold = { x: mix(hold?.x, x - at.x), y: mix(hold?.y, y - at.y), closed };
+    }
+    return { x: at.x + this.hold.x, y: at.y + this.hold.y, at, closed: this.hold.closed };
   }
 
   // A square around the hand, some hand sizes wide.
@@ -310,7 +446,7 @@ export class HandPen {
   // hand travels far in that moment.
   read(now, stageW, stageH) {
     const { video } = this;
-    if (this.current) this.current = { ...this.current, trail: [] };
+    if (this.current) this.current = { ...this.current, trail: [], cut: null };
     if (!this.follower || !video.srcObject || video.readyState < 2 || !this.fresh) return this.current;
     this.fresh = false;
     const vw = video.videoWidth, vh = video.videoHeight;
@@ -352,7 +488,7 @@ export class HandPen {
     const scale = Math.max(stageW / vw, stageH / vh) * ZOOM, ox = (stageW - vw * scale) / 2, oy = (stageH - vh * scale) / 2;
     const before = this.points;
     this.points = hand.points.map((p) => ({ x: stageW - (p.x * scale + ox), y: p.y * scale + oy }));
-    const size = handSize(this.points), tip = { x: this.points[INDEX].x, y: this.points[INDEX].y, t: now };
+    const size = handSize(this.points), tip = { ...this.point(), t: now, index: reaches(this.points).index };
     if (before && Math.hypot(before[9].x - this.points[9].x, before[9].y - this.points[9].y) > size * 2) {
       this.smoother.reset();
       this.down = false;
@@ -380,36 +516,78 @@ export class HandPen {
     const reach = { x: tip.x - this.points[9].x, y: tip.y - this.points[9].y };
     const far = (a, b, part) => Math.hypot(a.x - b.x, a.y - b.y) > size * part;
     if (this.down && this.reach && !this.slip && far(reach, this.reach, 0.3) && (this.doubtAt === null || this.writes(hand))) {
-      this.slip = { tip, reach };
+      this.slip = { tip, reach, open: isOpen(hand) };
       return this.current;
     }
     const kept = this.slip && !far(reach, this.reach, 0.3) ? [tip] : this.slip ? [this.slip.tip, tip] : [tip];
+    const openedBefore = this.slip?.open ? 1 : 0;
     this.slip = null;
     this.reach = reach;
 
     // An opening hand may look like a writing one for one more picture. Once the lift is in doubt,
     // the finger must be clearly raised, or be seen raised twice, before the line goes on.
-    const touching = this.writes(hand, this.down), trail = [];
+    const touching = this.touches(hand, now), trail = [], bend = tip.index - (this.bend ?? tip.index);
+    let cut = null;
+    this.bend = tip.index;
+    if (this.rises > 2) {
+      // What a resting hand drew before its finger was raised is taken away again.
+      const from = this.bends.filter((b) => b.index < 0.25).at(-1)?.t ?? now;
+      this.down = false;
+      this.rises = 0;
+      this.held = [...kept];
+      this.doubtAt = now;
+      this.bends = [];
+      this.current = { ...this.current, x: tip.x, y: tip.y, down: false, trail: [], cut: this.began.armed ? from : this.began.t };
+      return this.current;
+    }
+    // A short mark, like the dot of an "i", may be over before the finger has come to rest.
+    if (touching === false && !this.down && this.waits) {
+      const end = this.held.at(-1);
+      this.down = true;
+      this.waits = false;
+      this.began = { t: this.held[0].t, closed: end.closed > 0.5, armed: true };
+      this.current = { ...this.current, x: end.x, y: end.y, down: true, trail: this.held.filter((h) => Math.abs(h.index - end.index) < 0.15).map((h, i) => (i ? h : { ...h, t: this.held[0].t })), cut: null };
+      this.held = [...kept];
+      this.doubtAt = now;
+      return this.current;
+    }
     const vague = this.down && touching && this.doubtAt !== null && !this.vague && !this.writes(hand);
     this.vague = vague;
-    this.opened = this.down && !touching ? this.opened + 1 : 0;
-    if (vague) this.held.push(...kept);
+    this.opened = this.down && !touching ? this.opened + 1 + openedBefore : 0;
+    if (touching === null) {
+      this.held = [...this.held, ...kept].filter((h) => now - h.t < WAIT_MS);
+      this.doubtAt = null;
+    } else if (vague) this.held.push(...kept);
     else if (touching === this.down) {
-      if (this.down) trail.push(...this.held, ...kept);
+      if (this.down) {
+        trail.push(...this.held, ...kept);
+        this.bends = [...this.bends.filter((b) => now - b.t < 500), ...trail.map(({ t, index }) => ({ t, index }))];
+      }
       this.held = [];
       this.doubtAt = null;
     } else {
       this.doubtAt ??= now;
       this.held.push(...kept);
-      if (now - this.doubtAt >= (this.down ? UP_MS : DOWN_MS)) {
+      // A finger that is still unfolding would draw its own way up. Wait until it rests. In a hand that
+      // rushes along it is only smeared.
+      const ripe = now - this.doubtAt >= (this.down ? UP_MS : DOWN_MS) || (!this.down && this.held.length > 2 && this.writes(hand)), sweep = Math.hypot(this.move.x, this.move.y) / handSize(hand.points);
+      const unfolding = touching && Math.abs(bend) > 0.07 && sweep < 0.15 && now - this.doubtAt < SETTLE_MS;
+      this.waits = ripe && unfolding;
+      if (ripe && !unfolding) {
         this.down = touching;
-        if (touching) trail.push(...this.held);
+        if (touching) this.began = { t: this.held[0].t, closed: tip.closed > 0.5, armed: now - this.openAt < ARMED_MS + WAIT_MS };
+        // The fingers may still have been closing in the first pictures. The palm was already in place.
+        // While the palm itself rushes along, a finger that seems to change its length is only smeared.
+        const ready = (h) => tip.closed > 0.5 && h.closed > 0.5 ? { ...h, x: h.at.x + this.hold.x, y: h.at.y + this.hold.y } : Math.abs(h.index - tip.index) < (away(h.at, tip.at) > size * 0.3 ? 0.3 : 0.1) ? h : null;
+        if (touching) trail.push(...this.held.map(ready).filter(Boolean));
+        else cut = this.restFrom(this.doubtAt);
+        this.bends = [];
         this.held = [];
         this.doubtAt = null;
       }
     }
     const mark = this.smoother.next(tip.x, tip.y, now);
-    this.current = { ...(this.down ? { x: tip.x, y: tip.y } : mark), down: this.down, trail };
+    this.current = { ...(this.down ? { x: tip.x, y: tip.y } : mark), down: this.down, trail, cut };
     return this.current;
   }
 }

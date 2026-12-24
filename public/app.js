@@ -1,8 +1,9 @@
 import { HandPen, BONES, ZOOM } from "./hand.js";
 import { Ink, drawStrokes, placeLines, toPicture } from "./ink.js";
 import { decide } from "./judge.js";
-import { LESSONS as ALL_LESSONS, PRAISE, RECORDED, SAY, again, clipName, tipText } from "./lessons.js";
-import { layout, canDraw, LINES } from "./letters.js";
+import { albumItems, openAlbum, tidy, writable } from "./album.js";
+import { LESSONS as ALL_LESSONS, ASK, PRAISE, RECORDED, SAY, again, canGuess, clipName, tipText } from "./lessons.js";
+import { layout, LINES } from "./letters.js";
 import { plan, penAt } from "./redpen.js";
 
 const $ = (id) => document.getElementById(id);
@@ -14,7 +15,7 @@ const HOLD_MS = 900;
 // makes a voice for new words. On the web there is no server: everything happens on the device.
 const LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 document.documentElement.dataset.place = LOCAL ? "local" : "web";
-const LESSONS = ALL_LESSONS.filter((l) => LOCAL || !l.free); // free writing needs the AI reader
+const LESSONS = ALL_LESSONS.filter((l) => LOCAL || !(l.free || l.own)); // the AI reader and the teacher's pictures need the server
 
 const PROBLEMS = {
   offline: "There is no internet.",
@@ -99,6 +100,11 @@ let stars = 0, sparks = [], mouse = false, hold = null, attempt = 0, running = f
 
 const item = () => items[at];
 const listening = () => level === "listen" && !lesson.free;
+const guessing = () => level === "guess" && canGuess(lesson);
+// In "Guess" the teacher can help, one step at a time: the first letter, then the sound, then the red pen.
+let help = 0;
+// How the word at the top looks, when the level allows it to be seen at all.
+const boardFor = (look) => (lesson.free || listening() ? "hidden" : guessing() && help < 3 ? (help ? "first" : "hidden") : look);
 
 /* ---------- Opening page ---------- */
 $("lessons").innerHTML = LESSONS.map((l) =>
@@ -116,12 +122,17 @@ pen.gesture = document.querySelector("input[name=gesture]:checked").value;
 function showChoices() {
   const id = document.querySelector("input[name=lesson]:checked").value;
   $("mine-box").hidden = id !== "mine";
+  $("album").hidden = id !== "pictures";
   $("levels").hidden = id === "free";
+  $("guess").hidden = !canGuess(LESSONS.find((l) => l.id === id));
+  if ($("guess").hidden && $("guess").querySelector("input").checked) choose("level", "look");
+  if (id === "pictures") openAlbum();
 }
 showChoices();
 // The small browsers inside social apps often block the camera.
 $("in-app").hidden = !/Instagram|FBAN|FBAV|FB_IAB|Line\/|TikTok|musical_ly|Snapchat/i.test(navigator.userAgent);
-$("lessons").addEventListener("change", showChoices);
+$("album").addEventListener("input", () => { $("home-note").textContent = ""; }); // the teacher is putting it right
+$("lessons").addEventListener("change", (e) => { showChoices(); if (e.target.value === "pictures") choose("level", "guess"); });
 
 // Each kind of handwriting shows itself: the same word, written in it.
 function drawSamples() {
@@ -172,11 +183,16 @@ $("setup").addEventListener("submit", async (e) => {
   style = document.querySelector("input[name=style]:checked").value;
   items = typeof lesson.items === "function" ? lesson.items(style) : lesson.items;
   if (lesson.id === "mine") {
-    const words = $("mine").value.split(/[\n,;]+/).map((w) => w.trim().replace(/\s+/g, " ")).filter(Boolean);
-    const bad = words.filter((w) => !canDraw(w) || w.length > 14);
+    const words = $("mine").value.split(/[\n,;]+/).map(tidy).filter(Boolean);
+    const bad = words.filter((w) => !writable(w));
     if (!words.length) { note.textContent = "Write at least one word in the box."; $("mine").focus(); return; }
     if (bad.length) { note.textContent = `Use English letters only, 14 at most. Change: ${bad.slice(0, 3).join(", ")}`; $("mine").focus(); return; }
     items = words.map((text) => ({ text, picture: "" }));
+  }
+  if (lesson.own) {
+    const { problem, items: mine } = await albumItems();
+    if (problem) { note.textContent = problem; return; }
+    items = mine;
   }
   save({ lesson: lesson.id, level, style, mine: $("mine").value });
   button.disabled = true;
@@ -238,7 +254,7 @@ function basicHint() {
   if (!cameraOn) return "Write with the mouse, or with a finger on a touch screen.";
   if (pen.dim < 45) return "It is too dark here. Turn on a light so the camera can see the hand.";
   if (performance.now() - handSeen > 1500) return "Stand back a little and show one hand to the camera.";
-  return pen.gesture === "point" ? "Raise one finger to write. Open the hand to stop." : "Pinch thumb and finger to write. Open them to stop.";
+  return pen.gesture === "point" ? "Raise one finger to write, or close the hand as if it holds a pen. Open the hand to stop." : "Pinch thumb and finger to write. Open them to stop.";
 }
 
 function show(index) {
@@ -249,20 +265,53 @@ function show(index) {
   sparks = [];
   result = null;
   $("answer").hidden = true;
-  const { text, picture, hint, family } = item(), hidden = listening();
-  $("picture").textContent = hidden ? "👂" : picture;
-  $("task").textContent = lesson.free ? "Write any word" : hidden ? "Listen, then write" : hint ? `${family ? `${family}: ` : ""}${text} as in ${hint}` : "Write this word";
+  help = 0;
+  const { text, picture, image, hint, family } = item(), hidden = listening(), guess = guessing(), letters = text.replace(/ /g, "").length;
+  if (image && !hidden) showPhoto(image); else $("picture").textContent = hidden ? "👂" : picture;
+  $("task").textContent = lesson.free ? "Write any word" : hidden ? "Listen, then write" : guess ? `What is it? ${text.includes(" ") ? `${text.split(" ").length} words, ` : ""}${letters} letters` : hint ? `${family ? `${family}: ` : ""}${text} as in ${hint}` : "Write this word";
   $("say").hidden = Boolean(lesson.free);
+  sayButton();
   place();
-  showWord(hidden || lesson.free ? "hidden" : "teach");
+  showWord(boardFor("teach"));
   buttons();
   say("");
   sayItem();
   // Fetch the next phrase early, so it is ready when the pupil gets there.
-  if (!lesson.free && $("sound").checked) clip(phrase(items[(at + 1) % items.length]));
+  if (!lesson.free && $("sound").checked) { if (guess) clip(text); else clip(phrase(items[(at + 1) % items.length])); }
+}
+
+// The picture is a button: a click shows it big, for the whole class.
+function showPhoto(image) {
+  const button = document.createElement("button"), img = new Image();
+  button.type = "button";
+  button.title = "Show the picture bigger";
+  button.ariaLabel = "Show the picture bigger";
+  img.src = image;
+  img.alt = "";
+  button.append(img);
+  button.addEventListener("click", () => { $("big").querySelector("img").src = image; $("big").showModal(); });
+  $("picture").replaceChildren(button);
+}
+$("big").addEventListener("click", () => $("big").close());
+
+function sayButton() {
+  const helps = guessing() && help < 3, name = helps ? ["Help: show the first letter", "Help: say the word", "Help: show how to write it"][help] : "Say it again";
+  $("say").textContent = helps ? "💡" : "🔊";
+  $("say").title = `${name} (S)`;
+  $("say").ariaLabel = name;
+}
+
+// The button beside the word: it says the word, or gives the next help while the pupil is guessing.
+function sayOrHelp() {
+  if (!guessing() || help >= 3 || state === "correct") return sayItem(true);
+  if (state === "checking") return;
+  help++;
+  sayButton();
+  if (boardLook !== "fix") showWord(boardFor("teach"));
+  if (help === 2) sayItem(true);
 }
 const phrase = (i) => i.say ?? i.text;
-const sayItem = () => { if (!lesson.free) speak(phrase(item())); };
+const sayItem = (word = false) => { if (!lesson.free) speak(guessing() && !word ? ASK : phrase(item())); };
 
 function buttons() {
   for (const b of $("air").children) b.disabled = state === "checking" || (b.dataset.do === "next" && lesson.free) || (b.dataset.do !== "next" && b.dataset.do !== "clear" && state === "correct");
@@ -287,11 +336,14 @@ function bold(text, className = "") {
 
 function succeed(tip = "", accepted = false) {
   state = "correct";
-  stars++;
+  const won = guessing() ? Math.max(1, 3 - help) : 1; // guessing without help is worth more
+  stars += won;
   $("stars").querySelector("span").textContent = stars;
-  const praise = tip ? SAY.correct : PRAISE[stars % PRAISE.length], { text } = item();
-  answer(true, praise, [accepted ? "Your teacher says it is correct." : tip ? `Next time: ${tip[0].toLowerCase()}${tip.slice(1)}` : text.length > 1 ? "Every letter is clear." : "This letter is clear."]);
+  const praise = tip ? SAY.correct : PRAISE[at % PRAISE.length], { text } = item();
+  answer(true, praise, [accepted ? "Your teacher says it is correct." : tip ? `Next time: ${tip[0].toLowerCase()}${tip.slice(1)}` : text.length > 1 ? "Every letter is clear." : "This letter is clear."], { note: guessing() ? `${"⭐".repeat(won)}${help ? "" : " No help!"}` : "" });
   showWord("done");
+  help = 3;
+  sayButton();
   say("Go to Next.");
   speak(praise, tip || (text.length > 1 && text));
   burst();
@@ -347,11 +399,18 @@ async function check() {
 
 // Tells the pupil what was decided: correct, write a letter again, or not the word at all.
 function tell(text, note = "") {
-  const { verdict, tip, who, read: got } = result, whole = who.length !== 1, single = text.length === 1;
+  const { verdict, tip, who, wrong, read: got } = result, whole = who.length !== 1, single = text.length === 1;
   if (verdict === "nice" || verdict === "right") return succeed(tip ? tipText(tip, whole) : "");
   state = "wrong";
   const more = { note, canAccept: true };
-  if (verdict === "again") {
+  if (verdict === "again" && guessing() && help < 3 && wrong.length > 1) {
+    // Several letters are wrong: this may be another word, so the answer stays a secret.
+    const words = tip === "lift" ? tipText(tip, true) : "";
+    answer(false, "Not yet", [words || "The green letters are good. Think about the red ones."], more);
+    showWord(boardFor("teach"));
+    say("Start writing to try again.");
+    speak(words || SAY.wrongWord);
+  } else if (verdict === "again") {
     const words = tipText(tip, whole), letter = whole ? "" : text[who[0]], add = ADDS.includes(tip) || addsLast(result);
     answer(false, !letter || add ? "Almost!" : `Write ${letter} again`, [words, ...(letter && add ? [" Letter ", bold(letter)] : [])], more);
     showWord("fix");
@@ -359,9 +418,9 @@ function tell(text, note = "") {
     speak(letter && !add ? again(letter) : "", words);
   } else {
     const unclear = got !== null && !got, seen = single ? result.looksLike : got;
-    const words = unclear ? ["Write bigger and slowly, one letter at a time."] : [...(seen ? ["I see ", bold(seen, "no"), ". "] : []), listening() ? "Listen, then write it again." : single ? "Look at the letter, then write it again." : "Look at the word, then write it again."];
+    const words = unclear ? ["Write bigger and slowly, one letter at a time."] : [...(seen ? ["I see ", bold(seen, "no"), ". "] : []), listening() ? "Listen, then write it again." : guessing() ? "Look at the picture, then write it again." : single ? "Look at the letter, then write it again." : "Look at the word, then write it again."];
     answer(false, unclear ? "I cannot read it" : "Not correct", words, more);
-    showWord(listening() ? "hidden" : "teach");
+    showWord(boardFor("teach"));
     say("Start writing to try again.");
     speak(unclear ? SAY.unclear : single ? SAY.wrongLetter : SAY.wrongWord, listening() && phrase(item()));
   }
@@ -378,7 +437,7 @@ function resume(x = null) {
   state = "writing";
   $("answer").hidden = true;
   say("");
-  if (!lesson.free) showWord(listening() ? "hidden" : "rest");
+  showWord(boardFor("rest"));
   if (was !== "wrong" || x === null || !old) return;
   const { verdict, tip, wrong, ids, ink: parts, letters } = old;
   if (verdict === "again" && (ADDS.includes(tip) || addsLast(old))) return;
@@ -396,14 +455,14 @@ const actions = {
   clear: () => { if (state === "checking") return; if (state === "correct") return show(at); resume(); ink.clear(); },
 };
 $("air").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) actions[b.dataset.do](); });
-$("say").addEventListener("click", sayItem);
+$("say").addEventListener("click", sayOrHelp);
 $("accept").addEventListener("click", () => { result = null; succeed("", true); });
 $("stars").addEventListener("click", () => { stars = 0; $("stars").querySelector("span").textContent = 0; });
 
 addEventListener("keydown", (e) => {
-  if (stage.hidden || $("tools").open || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
+  if (stage.hidden || document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
   if (e.key === "Enter" && e.target.closest?.("button")) return; // Let the focused button do its job.
-  const run = { Enter: check, n: actions.next, u: actions.undo, Backspace: actions.undo, c: actions.clear, s: sayItem, f: fullScreen }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+  const run = { Enter: check, n: actions.next, u: actions.undo, Backspace: actions.undo, c: actions.clear, s: sayOrHelp, f: fullScreen }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (run) { e.preventDefault(); run(); }
 });
 function fullScreen() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }
@@ -485,12 +544,12 @@ function layBoard() {
   const lines = LINES[style], tall = lines[3] - lines[0];
   const high = board.clientHeight, dpr = devicePixelRatio || 1;
   let s = high / (tall + 20), wide = Math.max(150, width + 40) * s;
-  const most = W * 0.44;
+  const most = W * (item().image ? 0.26 : 0.44); // a photo needs the room
   if (wide > most) { s *= most / wide; wide = most; }
   board.style.width = `${wide}px`;
   board.width = wide * dpr;
   board.height = high * dpr;
-  board.setAttribute("aria-label", listening() || !text ? "Writing lines" : text);
+  board.setAttribute("aria-label", listening() || guessing() || !text ? "Writing lines" : text);
   const ox = (wide - width * s) / 2, oy = (high - tall * s) / 2 - lines[0] * s, line = (y) => oy + y * s, put = (l) => l.map(([x, y]) => ({ x: ox + x * s, y: line(y) }));
   word = { s, dpr, wide, high, lines, line, strokes: strokes.map(put), parts: parts.map((p) => ({ at: p.at, pts: put(p.pts) })) };
   boardDone = false;
@@ -498,7 +557,7 @@ function layBoard() {
 }
 
 // "teach": the red pen writes it, again and again until the pupil begins. "fix": it writes the marked letter again and again.
-// "rest", "done": only the word. "hidden": only the lines.
+// "rest", "done": only the word. "first": only its first letter. "hidden": only the lines.
 function showWord(look) {
   boardLook = look;
   boardFrom = performance.now() + 700;
@@ -515,6 +574,7 @@ function drawBoard(now) {
   lines.forEach((y, i) => { chalk.fillStyle = i === 2 ? "#e2445c" : "#a9c6ea"; chalk.fillRect(0, line(y) - 1, wide, i === 2 ? 3 : 2); });
   if (boardLook === "hidden") { boardDone = true; return; }
   const wrong = boardLook === "fix" ? result?.wrong ?? [] : [], width = Math.max(4, (style === "cursive" ? 7 : 9) * s);
+  if (boardLook === "first") { drawStrokes(chalk, parts.filter((p) => p.at === 0).map((p) => p.pts), INK, width); boardDone = true; return; }
   if (boardLook === "fix") for (const p of parts) drawStrokes(chalk, [p.pts], wrong.includes(p.at) ? "#f3a9b4" : "#177a45", width);
   else drawStrokes(chalk, strokes, boardLook === "done" ? "#177a45" : INK, width);
   if (boardLook === "rest" || boardLook === "done" || calm) { boardDone = true; return; }
@@ -619,10 +679,10 @@ function frame(now) {
   if (!mouse) {
     const box = $("air").getBoundingClientRect(), row = box.width > box.height,
       overButtons = p && p.x > box.left - 14 && p.x < box.right + 14 && (!row || p.y > box.top - 14);
-    if (p?.down && !$("tools").open && state !== "checking" && state !== "correct" && (ink.open || !overButtons)) {
+    if (p?.down && !document.querySelector("dialog[open]") && state !== "checking" && state !== "correct" && (ink.open || !overButtons)) {
       if (p.trail.length) { if (!ink.open) resume(p.trail[0].x); say(""); }
       for (const q of p.trail) ink.add(q.x, q.y, q.t, H * 0.05);
-    } else ink.lift(now, true);
+    } else ink.lift(now, true, p?.cut);
     followSide();
   }
   holdButton(p, now);

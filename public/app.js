@@ -154,7 +154,9 @@ function writeTitle() {
   canvas.width = box.width * dpr;
   canvas.height = box.height * dpr;
   const c = canvas.getContext("2d");
-  const { strokes, width } = layout("Air Writing");
+  const { parts, width } = layout("Air Writing");
+  // The title has less room than a page: its capitals and its tail are shorter here.
+  const strokes = parts.map(({ at, pts }) => pts.map(([x, y]) => [x, y > 100 ? 100 + (y - 100) * 0.4 : at === 0 || at === 4 ? 100 - (100 - y) / 1.5 : y]));
   // The writing line falls exactly on the third ruled line of the page.
   const rule = canvas.height / 4.4;
   const s = Math.min((canvas.width - 24 * dpr) / width, rule * 1.35 / 46);
@@ -541,7 +543,7 @@ let word = null, boardLook = "hidden", boardFrom = 0, boardDone = false, demo = 
 
 function layBoard() {
   const text = lesson.free ? "" : item().text, { strokes, parts, width } = layout(text || "nnn", style);
-  const lines = LINES[style], tall = lines[3] - lines[0];
+  const first = LINES[0].y, tall = LINES.at(-1).y - first;
   const high = board.clientHeight, dpr = devicePixelRatio || 1;
   let s = high / (tall + 20), wide = Math.max(150, width + 40) * s;
   const most = W * (item().image ? 0.26 : 0.44); // a photo needs the room
@@ -550,8 +552,8 @@ function layBoard() {
   board.width = wide * dpr;
   board.height = high * dpr;
   board.setAttribute("aria-label", listening() || guessing() || !text ? "Writing lines" : text);
-  const ox = (wide - width * s) / 2, oy = (high - tall * s) / 2 - lines[0] * s, line = (y) => oy + y * s, put = (l) => l.map(([x, y]) => ({ x: ox + x * s, y: line(y) }));
-  word = { s, dpr, wide, high, lines, line, strokes: strokes.map(put), parts: parts.map((p) => ({ at: p.at, pts: put(p.pts) })) };
+  const ox = (wide - width * s) / 2, oy = (high - tall * s) / 2 - first * s, line = (y) => oy + y * s, put = (l) => l.map(([x, y]) => ({ x: ox + x * s, y: line(y) }));
+  word = { s, dpr, wide, high, line, strokes: strokes.map(put), parts: parts.map((p) => ({ at: p.at, pts: put(p.pts) })) };
   boardDone = false;
   demo = null;
 }
@@ -568,10 +570,10 @@ function showWord(look) {
 
 function drawBoard(now) {
   if (boardDone || !word) return;
-  const { s, dpr, wide, high, lines, line, strokes, parts } = word;
+  const { s, dpr, wide, high, line, strokes, parts } = word;
   chalk.setTransform(dpr, 0, 0, dpr, 0, 0);
   chalk.clearRect(0, 0, wide, high);
-  lines.forEach((y, i) => { chalk.fillStyle = i === 2 ? "#e2445c" : "#a9c6ea"; chalk.fillRect(0, line(y) - 1, wide, i === 2 ? 3 : 2); });
+  for (const { y, color } of LINES) { chalk.fillStyle = color; chalk.fillRect(0, line(y) - 1, wide, 2); }
   if (boardLook === "hidden") { boardDone = true; return; }
   const wrong = boardLook === "fix" ? result?.wrong ?? [] : [], width = Math.max(4, (style === "cursive" ? 7 : 9) * s);
   if (boardLook === "first") { drawStrokes(chalk, parts.filter((p) => p.at === 0).map((p) => p.pts), INK, width); boardDone = true; return; }
@@ -610,10 +612,8 @@ const runLength = (l) => l.reduce((sum, p, i) => sum + (i ? Math.hypot(p.x - l[i
 function drawPaper() {
   ctx.clearRect(0, 0, W, H);
   // Handwriting lines, like the ones in the pupils' exercise books.
-  LINES[style].forEach((y, i) => {
-    ctx.fillStyle = i === 2 ? "#ff7d90" : "#ffffff70";
-    ctx.fillRect(0, guide.line(y) - (i === 2 ? 2 : 1), W, i === 2 ? 4 : 2);
-  });
+  const thick = Math.max(2, 2.4 * guide.scale);
+  for (const { y, color } of LINES) { ctx.fillStyle = color; ctx.fillRect(0, guide.line(y) - thick / 2, W, thick); }
   const width = Math.min(20, Math.max(8, 7 * guide.scale)), lines = ink.lines();
   drawStrokes(ctx, lines, INK, width + 7);
   drawStrokes(ctx, lines, state === "correct" ? GOOD : MARKER, width);

@@ -1,13 +1,13 @@
 // Judges handwriting that was written freely on the lines: is it the right word, which letters
 // must be written again, and what the pupil should do better. Everything here works without internet.
-// Sizes are in grid units: capital top = 0, middle line = 50, red writing line = 100, tail line = 140.
+// Sizes are in grid units, see letters.js: the lines are 50 apart, the letters stand on 100.
 import { SHAPES, layout } from "./letters.js";
 
 const LETTERS = Object.keys(SHAPES.print);
 const TALL = "bdfhklt";
 const TAILS = { print: "gjpqy", cursive: "fgjpqyz" };
 const LOOPS = { print: "abdegopqABDOPQR", cursive: "adgoqOQ" }; // must be closed
-const BARS = { print: "tfAEFHTQ", cursive: "txAFTZQ" };         // have a short line of their own
+const BARS = { print: "tfAEFHTQ", cursive: "tAFTZQ" };         // have a short line of their own
 let style = "print"; // the handwriting that is being measured: print or cursive
 // Letters whose small and capital forms differ only in size.
 const same = (a, b) => a === b || (a.toLowerCase() === b.toLowerCase() && "ckopsuvwxz".includes(a.toLowerCase())) || ("Il".includes(a) && "Il".includes(b));
@@ -33,12 +33,16 @@ const box = (pts) => {
   return { x0, x1, y0, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
 };
 
+// How far off a line may be depends on the size of the letter. A tall one gets only half of its
+// extra height as room for that: the parts that tell it apart are not bigger.
+const sizeOf = ({ w, h }) => Math.max(40, w, style === "print" ? Math.min(h, 25 + h / 2) : h > 100 ? Math.max(100, h / 1.2) : h);
+
 const models = {};
 function modelsOf(letter, step) {
   const key = style + letter + step;
   models[key] ??= SHAPES[style][letter].map((strokes) => {
     const pts = strokes.flatMap((s, part) => walk(s, step).map((p) => ({ ...p, part })));
-    return { letter, strokes, pts, box: box(pts), size: Math.max(40, box(pts).w, box(pts).h) };
+    return { letter, strokes, pts, box: box(pts), size: sizeOf(box(pts)) };
   });
   return models[key];
 }
@@ -105,8 +109,8 @@ const fitLetter = (ink, letter, step, rounds, quick) => modelsOf(letter, step).m
 
 // Tall or short, above or below the line: size on the page tells apart letters that share a shape.
 function misplaced(ink, letter) {
-  const m = modelsOf(letter, 4)[0].box, b = box(ink);
-  return Math.max(0, Math.abs(b.y0 - m.y0) - 14) + Math.max(0, Math.abs(b.y1 - m.y1) - 14);
+  const b = box(ink); // some letters may be written with or without a tail: the nearest form counts
+  return Math.min(...modelsOf(letter, 4).map(({ box: m }) => Math.max(0, Math.abs(b.y0 - m.y0) - 14) + Math.max(0, Math.abs(b.y1 - m.y1) - 14)));
 }
 
 /* ---------- Which line belongs to which letter ---------- */
@@ -321,7 +325,8 @@ function follow(strokes, text, letters) {
 /* ---------- Faults a pupil can put right ---------- */
 // A round letter is closed when ink, drawn with a thick pen, shuts in some paper.
 function closed(strokes, size) {
-  const pts = strokes.flatMap((s) => walk(s, 3)), b = box(pts), cell = 4, pen = Math.max(5, size * 0.09), pad = pen + 2 * cell;
+  // Joined letters begin beside the place where they close, so there the pen is as thick as on the screen.
+  const pts = strokes.flatMap((s) => walk(s, 3)), b = box(pts), cell = 4, pen = Math.max(style === "cursive" ? 7 : 5, size * 0.09), pad = pen + 2 * cell;
   const w = Math.ceil((b.w + 2 * pad) / cell), h = Math.ceil((b.h + 2 * pad) / cell), map = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const px = b.x0 - pad + (x + 0.5) * cell, py = b.y0 - pad + (y + 0.5) * cell;
@@ -342,7 +347,17 @@ function dotted(strokes) {
   return boxes.some((b) => b !== stem && b.length < 40 && b.cy < stem.y0 + 4);
 }
 
+// The bar of a "t" is short, and may stand on one side only. It is there when the pen came back for
+// it, or when the upper part of the letter reaches well beside its stem.
+function barred(strokes) {
+  if (strokes.length > 1) return true;
+  const pts = walk(strokes[0], 4), top = pts.reduce((a, b) => (b.y < a.y ? b : a)), foot = pts.reduce((a, b) => (b.y > a.y ? b : a)), h = Math.max(1, foot.y - top.y);
+  return pts.some((p) => p.y < foot.y - 0.4 * h && Math.abs(p.x - (top.x + (foot.x - top.x) * (p.y - top.y) / h)) > 0.13 * h);
+}
+
 const FAIR = 0.34, SURE = 0.22;
+const EVEN = "ovwxHIMOTUVWXY"; // the same seen in a mirror: a loop or a curl does not turn them round
+const SLIP = 28; // a letter may stand this far from its line: about half a space, for a hand in the air
 
 function judgeLetter(strokes, letter) {
   const ink = strokes.flatMap((s) => walk(s, 5));
@@ -364,8 +379,8 @@ function judgeLetter(strokes, letter) {
     other: other.letter, otherRank: other.rank, near,
     sure: mine.cost < SURE && rank < other.rank - 0.01,
     fair: mine.cost < FAIR && (style === "cursive" ? rank < other.rank + 0.005 : rank < other.rank + 0.06 || (mine.cost < SURE && mine.cost < other.cost)),
-    flipped: flipped < mine.cost * 0.62 && flipped < 0.2,
-    lost, hole, undotted: "ij".includes(letter) && !dotted(strokes), open: LOOPS[style].includes(letter) && !closed(strokes, b.h),
+    flipped: !EVEN.includes(letter) && flipped < mine.cost * 0.62 && flipped < 0.2,
+    lost, hole, undotted: "ij".includes(letter) && !dotted(strokes), unbarred: letter === "t" && !barred(strokes), open: LOOPS[style].includes(letter) && !closed(strokes, b.h),
   };
 }
 
@@ -377,7 +392,7 @@ function reason(j) {
   const { letter, other } = j;
   if (j.flipped || ["bd", "db", "pq", "qp"].includes(letter + other) && j.otherRank < j.rank) return "turn";
   if (j.undotted) return "dot";
-  if (BARS[j.style].includes(letter) && j.lost > 0) return "bar";
+  if (j.unbarred || (letter !== "t" && BARS[j.style].includes(letter) && j.lost > 0)) return "bar";
   if (otherCase(j) && j.otherRank < j.rank) return letter === letter.toLowerCase() ? "small" : "capital";
   if (j.open && j.cost < FAIR) return "close";
   if (j.lost >= 0 || j.hole > 0.2) return "finish";
@@ -397,8 +412,8 @@ function advice(found, text, loose) {
   const list = [], ok = found.filter(Boolean), add = (tip, weight, who) => list.push({ tip, weight, who });
   const drop = ok.map((j) => j.base - 100), typical = (v) => [...v].sort((a, b) => a - b)[v.length >> 1];
   const low = typical(drop), all = ok.map((_, i) => i);
-  if (Math.abs(low) > 20) add("line", Math.abs(low) / 20, all);
-  else drop.forEach((d, i) => { if (Math.abs(d - low) > 20) add(TAILS[ok[i].style].includes(ok[i].letter) && d < 0 ? "tail" : "line", Math.abs(d - low) / 20, [i]); });
+  if (Math.abs(low) > SLIP) add("line", Math.abs(low) / SLIP, all);
+  else drop.forEach((d, i) => { if (Math.abs(d - low) > SLIP) add(TAILS[ok[i].style].includes(ok[i].letter) && d < 0 ? "tail" : "line", Math.abs(d - low) / SLIP, [i]); });
   const heights = ok.map((j) => j.height), usual = typical(heights);
   if (usual > 1.4) add("smaller", usual / 1.4, all);
   else if (usual < 0.6) add("bigger", 0.6 / usual, all);

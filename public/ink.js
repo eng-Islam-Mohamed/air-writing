@@ -128,8 +128,8 @@ export function drawStrokes(ctx, strokes, color, width) {
 
 // Where the writing lines go. A long word gets smaller lines, so that it fits on the page.
 export function placeLines(text, stageW, stageH, style = "print") {
-  const { width } = layout(text || "nnnnn", style), [first, , , last] = LINES[style], tall = last - first;
-  const scale = Math.min(stageW * 0.76 / width, stageH * 0.588 / tall), top = stageH * 0.3 + (stageH * 0.59 - tall * scale) / 2 - first * scale;
+  const { width } = layout(text || "nnnnn", style), first = LINES[0].y, tall = LINES.at(-1).y - first;
+  const scale = Math.min(stageW * 0.76 / width, stageH * 0.64 / tall), top = stageH * 0.275 + (stageH * 0.64 - tall * scale) / 2 - first * scale;
   return { scale, top, line: (y) => top + y * scale };
 }
 

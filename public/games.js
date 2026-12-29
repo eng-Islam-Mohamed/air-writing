@@ -12,6 +12,11 @@ const $ = (id) => document.getElementById(id);
 const OPEN = "#ffffff", HOLDS = "#ffd02e", INK = "#17307a", RING = "#e2445c", TARGET = "#17a05a";
 const NEAR = 48;   // how near the fingers must come to a thing, in screen pixels at a height of 700
 const PLACE = 85;  // how near a word must come to its place
+// How the mark follows the hand: the cut-off for a resting hand, and how much it opens with speed. A
+// hand that carries something is calmed more, because its trembling would shake the whole word.
+const FREE = [1.5, 0.009], CARRY = [0.7, 0.006];
+// The glove and the word glide to the mark like something with weight, at every picture of the screen.
+const QUICK = 70, HEAVY = 38;
 const LIFT_MS = 160; // a taken word moves up a little, so that the fingers do not hide it
 
 const saved = (() => { try { return JSON.parse(localStorage.getItem("air-writing")) ?? {}; } catch { return {}; } })();
@@ -20,7 +25,7 @@ const save = (change) => {
   try { localStorage.setItem("air-writing", JSON.stringify(saved)); } catch { /* Private window. */ }
 };
 
-const pen = new HandPen($("camera")), grab = new Grab(), view = new Frame(), steady = new Smoother(1.5, 0.009);
+const pen = new HandPen($("camera")), grab = new Grab(), view = new Frame(), steady = new Smoother(...FREE);
 pen.gesture = "take";
 const over = $("over"), ctx = over.getContext("2d");
 let game = null, reach = null, W = 0, H = 0, running = false, cameraOn = false, stopDemo = () => {};
@@ -197,6 +202,7 @@ function look(now) {
   seenAt = now;
   pen.down = grab.closed; // while something is held, no other hand is looked for
   const place = view.place(spot, vw, vh, W, H, grab.closed);
+  [steady.minCutoff, steady.beta] = reach.held ? CARRY : FREE;
   const m = steady.next(place.x, place.y, now);
   mark = { x: m.x, y: m.y, t: now };
   trail = [...trail.filter((p) => now - p.t < 700), mark];
@@ -205,7 +211,7 @@ function look(now) {
   else if (reach.held) {
     if (spot.event === "drop") drop(markAt(spot.since), now);
     else if (spot.event === "lose") { reach.release(); pulse = null; }
-    else carry(now);
+    else target = findPlace({ x: mark.x, y: mark.y - lift(now) }, mark);
   } else aim();
 }
 
@@ -235,13 +241,25 @@ function take(now, since) {
   const box = reach.box(chosen.element);
   pulse = { at: now, box, colour: TARGET };
   if (chosen.element.matches(`${game.take ?? "x-none"}, .word-drop`)) child?.taken(chosen.element.textContent);
-  if (reach.take(chosen.element, mark.x, mark.y)) { liftAt = now; target = null; carry(now); } else target = null;
+  if (reach.take(chosen.element, mark.x, mark.y)) { liftAt = now; target = null; } else target = null;
 }
 
-function carry(now) {
-  const x = mark.x, y = mark.y - lift(now);
-  reach.carry(x, y);
-  target = findPlace({ x, y }, mark);
+// The camera sends 15 to 30 pictures in a second, the screen shows 60 or more. In between, the glove
+// and the word in it glide on together: a spring without any swinging.
+function glide(now) {
+  if (!mark) { shown = null; return; }
+  if (!shown) { shown = { x: mark.x, y: mark.y, vx: 0, vy: 0 }; return; }
+  let left = Math.min(100, now - last) / 1000;
+  const pull = reach.held ? HEAVY : QUICK;
+  while (left > 0) {
+    const dt = Math.min(0.008, left);
+    left -= dt;
+    for (const [k, v] of [["x", "vx"], ["y", "vy"]]) {
+      shown[v] += (pull * pull * (mark[k] - shown[k]) - 2 * pull * shown[v]) * dt;
+      shown[k] += shown[v] * dt;
+    }
+  }
+  if (reach.held) reach.carry(shown.x, shown.y - lift(now));
 }
 
 // The word itself counts first, but the fingers below it may also point at the place.
@@ -249,7 +267,6 @@ const findPlace = (word, fingers) => (game.drop ? reach.nearest(reach.places(), 
 
 function drop(from, now) {
   const word = { x: from.x, y: from.y - lift(now) };
-  reach.carry(word.x, word.y);
   const place = findPlace(word, from);
   if (place) pulse = { at: now, box: reach.box(place.element), colour: TARGET };
   reach.drop(reach.held.moved ? place : null);
@@ -260,10 +277,11 @@ function drop(from, now) {
 // The pose of the hand, measured from the place where the fingers meet.
 function keepPose(points, spot) {
   const next = points.map((p) => ({ x: (p.x - spot.x) / spot.size, y: (p.y - spot.y) / spot.size }));
-  pose = pose ? pose.map((p, i) => ({ x: p.x + (next[i].x - p.x) * 0.55, y: p.y + (next[i].y - p.y) * 0.55 })) : next;
+  const part = grab.closed ? 0.15 : 0.55; // the glove holds still while it carries
+  pose = pose ? pose.map((p, i) => ({ x: p.x + (next[i].x - p.x) * part, y: p.y + (next[i].y - p.y) * part })) : next;
 }
 
-let shownAt = null, last = 0;
+let shown = null, last = 0;
 function draw(now) {
   ctx.clearRect(0, 0, W, H);
   if (pulse && now - pulse.at < 380) {
@@ -276,7 +294,7 @@ function draw(now) {
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  if (!mark || !pose) { shownAt = null; return; }
+  if (!mark || !pose || !shown) return;
   if (target?.element.isConnected) {
     const { x, y, w, h } = reach.box(target.element), e = 5;
     ctx.strokeStyle = reach.held ? TARGET : RING;
@@ -285,11 +303,8 @@ function draw(now) {
     ctx.roundRect(x - e, y - e, w + 2 * e, h + 2 * e, Math.min(22, h / 3 + e));
     ctx.stroke();
   }
-  // The camera sends 30 pictures in a second, the screen shows 60. The glove glides between them.
-  const part = 1 - Math.exp(-(now - last) / 18);
-  shownAt = shownAt ? { x: shownAt.x + (mark.x - shownAt.x) * part, y: shownAt.y + (mark.y - shownAt.y) * part } : { x: mark.x, y: mark.y };
   const size = Math.min(96, Math.max(64, H * 0.115)), away = Math.max(0, now - seenAt - 200);
-  drawGlove(ctx, pose.map((p) => ({ x: shownAt.x + p.x * size, y: shownAt.y + p.y * size })), size, { fill: grab.closed ? HOLDS : OPEN, alpha: Math.max(0.3, (grab.closed ? 0.92 : 0.8) - away / 900) });
+  drawGlove(ctx, pose.map((p) => ({ x: shown.x + p.x * size, y: shown.y + p.y * size })), size, { fill: grab.closed ? HOLDS : OPEN, alpha: Math.max(0.3, (grab.closed ? 0.92 : 0.8) - away / 900) });
   // A held word is in front of the hand, so that it can be read.
   const word = reach.held?.moved && !game.line && reach.doc.querySelector(".drag-ghost, .word-ghost, [data-air=ghost]");
   if (word) {
@@ -302,7 +317,7 @@ function draw(now) {
   }
   if (!grab.closed) {
     ctx.beginPath();
-    ctx.arc(shownAt.x, shownAt.y, 7, 0, 7);
+    ctx.arc(shown.x, shown.y, 7, 0, 7);
     ctx.fillStyle = RING;
     ctx.fill();
     ctx.lineWidth = 2.5;
@@ -323,10 +338,10 @@ function frame(now) {
   hint(now, editing);
   $("eye").classList.toggle("sees", Boolean(mark));
   if (cameraOn && !editing) child?.wake(now, now - seenAt < 2500, Boolean(reach.held));
-  if (!editing) draw(now);
+  if (!editing) { glide(now); draw(now); }
   last = now;
 }
 
 // For the tests: what the page believes at this moment.
-export const state = () => ({ mark, closed: grab.closed, gap: grab.gap, target: target?.element ?? null, held: reach?.held ?? null, reach, view: view.box, seenAt, W, H });
+export const state = () => ({ pen, grab, mark, closed: grab.closed, gap: grab.gap, target: target?.element ?? null, held: reach?.held ?? null, reach, view: view.box, seenAt, W, H });
 if (["localhost", "127.0.0.1"].includes(location.hostname)) window.airState = state;

@@ -11,6 +11,7 @@ const DOUBT_MS = 190;  // the same for a small far hand or a dark room, where on
 const RUSH = 4;        // a hand that moves this many palm lengths in a second is smeared in the picture
                        // so its fingers seem to open or to close. That is not believed until it slows down
 const TILT = 0.3;      // a turning hand seems to open this much in a second. Real opening is quicker
+const STIFF_MS = 600;  // how slowly the grip changes its shape while something is held
 export const HOLD_MS = 1300; // how long a taken thing waits for a hand that went out of sight
 
 const away = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -36,6 +37,7 @@ export class Grab {
   forget() {
     this.gaps = [];
     this.offset = null;
+    this.up = null;
     this.size = 0;
     this.since = null;
     this.way = [];
@@ -51,9 +53,16 @@ export class Grab {
     for (const i of PALM.slice(1)) { up.x += p[i].x - p[0].x; up.y += p[i].y - p[0].y; }
     const length = Math.hypot(up.x, up.y) || 1;
     up.x /= length; up.y /= length;
+    const step = now - (this.last ?? now - 33), calm = (ms) => 1 - Math.exp(-Math.max(1, Math.min(100, step)) / ms);
+    // A hand that holds something is one stiff piece: it turns slowly, and its fingers stay where they are.
+    if (this.closed && this.up) {
+      const x = this.up.x + (up.x - this.up.x) * calm(STIFF_MS / 2), y = this.up.y + (up.y - this.up.y) * calm(STIFF_MS / 2), l = Math.hypot(x, y) || 1;
+      up.x = x / l; up.y = y / l;
+    }
+    this.up = { ...up };
     const size = Math.max(away(p[0], p[9]), away(p[5], p[17]) * 1.5), dt = Math.max(1, Math.min(100, now - (this.last ?? now - 33)));
     this.last = now;
-    this.size = this.size ? this.size + (size - this.size) * (1 - Math.exp(-dt / 160)) : size;
+    this.size = this.size ? this.size + (size - this.size) * (1 - Math.exp(-dt / (this.closed ? STIFF_MS : 160))) : size;
     this.way = [...this.way.filter((w) => now - w.t < 130), { ...o, t: now }];
     const pace = Math.max(0, ...this.way.slice(1).map((w, i) => away(w, this.way[i]) / this.size / Math.max(25, w.t - this.way[i].t) * 1000)); // palm lengths in a second
 
@@ -78,7 +87,7 @@ export class Grab {
         local.along += (this.meet.along - local.along) * 0.5;
         local.across += (this.meet.across * side - local.across) * 0.5;
       }
-      const part = this.offset ? Math.exp(-((speed / 0.9) ** 2)) * (1 - Math.exp(-dt / 90)) : 1;
+      const part = this.offset ? Math.exp(-((speed / 0.9) ** 2)) * (1 - Math.exp(-dt / (this.closed ? STIFF_MS : 90))) : 1;
       this.offset ??= local;
       this.offset = { along: this.offset.along + (local.along - this.offset.along) * part, across: this.offset.across + (local.across - this.offset.across) * part };
     }

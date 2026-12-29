@@ -9,6 +9,7 @@ const LOST_MS = 350; // how long the hand may vanish before the pen lifts
 const FAST = 0.26;   // a hand that moves this part of its own size between two pictures is smeared
 const BLIND_MS = 900; // how long the quick eye alone may follow a smeared hand
 const ARMED_MS = 1500; // how long after it was open a hand may still close to write
+const COAST_MS = 220; // a hand that is lost for a moment goes on this long as it went before
 const SLOW_MS = 30;   // a look that takes longer than this loses pictures of the camera
 const FOLD_MS = 500;  // a finger that folds within this time stops the line. A slower one only leans forward
 const WAIT_MS = 800;  // how much of a line is kept while it is unclear if a closed hand is a fist
@@ -283,13 +284,21 @@ export class HandPen {
     // best when the hand stays at the same place in the square it is given.
     const since = { x: place.x - last.points[9].x + move.x, y: place.y - last.points[9].y + move.y }, speed = Math.hypot(move.x, move.y);
     this.spot = this.sight.find(since, size * 0.5 + speed) ?? this.sight.find(since, size * 1.6 + speed);
+    // In a dark room the quick eye may take a piece of the wall for the hand. When the word in a hand
+    // would leap with it, a leap must be seen very well. If not, the hand goes on as it went before.
+    const calm = this.gesture === "take", late = now - this.seenAt;
+    if (calm && !(this.spot && this.spot.score > 8 + 22 * away(this.spot, since) / size)) {
+      this.spot = late < COAST_MS ? { x: since.x - move.x * 0.3, y: since.y - move.y * 0.3, guessed: true } : null;
+    }
     const shift = this.spot ?? since, moved = last.points.map((p) => ({ x: p.x + shift.x, y: p.y + shift.y }));
     // A hand that changed its shape is believed when it is seen twice in the new shape.
     const twice = (h) => this.stranger && away(h.points[9], this.stranger.points[9]) < size * 0.5 && away(h.points[INDEX], this.stranger.points[INDEX]) < size * 0.5 && Math.abs(Math.log(handSize(h.points) / handSize(this.stranger.points))) < 0.2;
     const still = (h) => twice(h) && away(h.points[9], this.stranger.points[9]) < size * 0.15;
     // The quick eye can be wrong as well: when an open hand closes, it may take something else for it.
     // When nothing moves any more, a hand that the tracker sees at one place again and again is there.
-    const right = (hand) => hand && (this.sameHand(hand, now) || twice(hand)) && (!this.spot || away(hand.points[9], moved[9]) < size * 0.8 || (this.still > 0 && speed < size * 0.1 && still(hand)));
+    // And a hand near the place where it was last seen clearly is right, wherever the quick eye went.
+    const back = (hand) => calm && away(hand.points[9], last.points[9]) < size * (0.5 + late / 200);
+    const right = (hand) => hand && (this.sameHand(hand, now) || twice(hand)) && (!this.spot || this.spot.guessed || back(hand) || away(hand.points[9], moved[9]) < size * 0.8 || (this.still > 0 && speed < size * 0.1 && still(hand)));
 
     let view = this.around(moved, 4.2), hand = this.follow(view);
     if (right(hand)) {

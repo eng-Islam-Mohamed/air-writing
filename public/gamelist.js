@@ -37,7 +37,7 @@ export const GAMES = [
   {
     id: "picture-match", name: "Picture Match", what: "Draw a line from picture to word",
     take: ".pictureCard:not(.matched)", drop: ".wordCard:not(.matched)", chosen: ".pictureCard.selected",
-    not: "#editBtn, #resetBtn, #fullBtn, .wordCard", editor: "#teacherView", edit: ["#editBtn"], back: "#closeEditorBtn",
+    not: "#editBtn, #resetBtn, #fullBtn", editor: "#teacherView", edit: ["#editBtn"], back: "#closeEditorBtn",
     signs: { good: ".pictureCard.matched", bad: ".badLine", won: "#success" },
     hide: ".top, .bottomFoot",
     line: true, how: "Close your fingers on a picture.", carry: "Pull the line to its word, then open your fingers.",

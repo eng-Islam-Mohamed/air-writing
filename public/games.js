@@ -5,6 +5,8 @@ import { Reach } from "./reach.js";
 import { drawGlove } from "./glove.js";
 import { GAMES } from "./gamelist.js";
 import { showDemo } from "./demo.js";
+import { Child } from "./child.js";
+import { voice, hush } from "./speech.js";
 
 const $ = (id) => document.getElementById(id);
 const OPEN = "#ffffff", HOLDS = "#ffd02e", INK = "#17307a", RING = "#e2445c", TARGET = "#17a05a";
@@ -22,7 +24,7 @@ const pen = new HandPen($("camera")), grab = new Grab(), view = new Frame(), ste
 pen.gesture = "take";
 const over = $("over"), ctx = over.getContext("2d");
 let game = null, reach = null, W = 0, H = 0, running = false, cameraOn = false, stopDemo = () => {};
-let mark = null, trail = [], lit = [], target = null, seenAt = -Infinity, liftAt = 0, pulse = null, pose = null, view0 = "", fitAt = 0;
+let mark = null, trail = [], lit = [], target = null, seenAt = -Infinity, liftAt = 0, pulse = null, pose = null, view0 = "", fitAt = 0, child = null;
 
 /* ---------- The list ---------- */
 $("list").replaceChildren(...GAMES.map((g) => {
@@ -78,6 +80,7 @@ async function begin(chosen) {
   layOut();
   if (trouble) say(`${trouble} You can play with the mouse for now.`);
   running = true;
+  child = new Child(reach, game);
   requestAnimationFrame(frame);
 }
 
@@ -95,8 +98,21 @@ function openGame() {
   });
 }
 
+function voiceButton() {
+  voice.on = saved.sound ?? true;
+  $("voice").textContent = voice.on ? "🔊" : "🔇";
+  $("voice").title = voice.on ? "The child speaks. Click for silence" : "Let the child speak";
+  $("voice").ariaLabel = $("voice").title;
+  if (!voice.on) hush();
+}
+$("voice").addEventListener("click", () => { save({ sound: !voice.on }); voiceButton(); });
+voiceButton();
+
 $("leave").addEventListener("click", () => {
   running = false;
+  child?.stop();
+  child = null;
+  hush();
   reach?.release();
   pen.close();
   cameraOn = false;
@@ -218,6 +234,7 @@ function take(now, since) {
   if (!chosen) { pulse = { at: now, x: mark.x, y: mark.y, colour: INK }; return; }
   const box = reach.box(chosen.element);
   pulse = { at: now, box, colour: TARGET };
+  if (chosen.element.matches(`${game.take ?? "x-none"}, .word-drop`)) child?.taken(chosen.element.textContent);
   if (reach.take(chosen.element, mark.x, mark.y)) { liftAt = now; target = null; carry(now); } else target = null;
 }
 
@@ -305,6 +322,7 @@ function frame(now) {
   if (cameraOn && !editing) look(now);
   hint(now, editing);
   $("eye").classList.toggle("sees", Boolean(mark));
+  if (cameraOn && !editing) child?.wake(now, now - seenAt < 2500, Boolean(reach.held));
   if (!editing) draw(now);
   last = now;
 }

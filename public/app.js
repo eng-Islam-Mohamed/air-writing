@@ -2,7 +2,8 @@ import { HandPen, BONES, ZOOM } from "./hand.js";
 import { Ink, drawStrokes, placeLines, toPicture } from "./ink.js";
 import { decide } from "./judge.js";
 import { albumItems, openAlbum, tidy, writable } from "./album.js";
-import { LESSONS as ALL_LESSONS, ASK, PRAISE, RECORDED, SAY, again, canGuess, clipName, tipText } from "./lessons.js";
+import { LESSONS as ALL_LESSONS, ASK, PRAISE, SAY, again, canGuess, tipText } from "./lessons.js";
+import { voice, clip, hush, speak } from "./speech.js";
 import { layout, LINES } from "./letters.js";
 import { plan, penAt } from "./redpen.js";
 
@@ -35,56 +36,7 @@ const save = (change) => {
 };
 
 /* ---------- Voice ---------- */
-const clips = new Map(); // text -> promise of a sound address, or null when it cannot be had
-const player = new Audio();
-let turn = 0;
-
-function clip(text) {
-  if (!clips.has(text)) {
-    const sound = LOCAL ? fetch("/api/voice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) })
-      : RECORDED.includes(text) ? fetch(`voice/${clipName(text)}`) : Promise.reject();
-    clips.set(text, sound
-      .then(async (r) => (r.ok ? URL.createObjectURL(await r.blob()) : null))
-      .catch(() => null)
-      .then((address) => { if (!address) clips.delete(text); return address; }));
-  }
-  return clips.get(text);
-}
-
-function hush() {
-  turn++;
-  player.pause();
-  speechSynthesis.cancel();
-}
-
-// Used only when a phrase has no clip and none can be made: the computer's own voice, raised.
-function computerVoice(text) {
-  return new Promise((done) => {
-    const u = new SpeechSynthesisUtterance(text);
-    const english = speechSynthesis.getVoices().filter((v) => v.lang.startsWith("en"));
-    u.voice = english.find((v) => v.localService && /zira|hazel|susan|female/i.test(v.name)) ?? english.find((v) => v.localService) ?? null;
-    u.lang = u.voice?.lang ?? "en-GB";
-    u.rate = 0.85;
-    u.pitch = 1.7;
-    u.onend = u.onerror = done;
-    speechSynthesis.speak(u);
-  });
-}
-
-async function speak(...phrases) {
-  hush();
-  if (!$("sound").checked) return;
-  const mine = turn;
-  for (const text of phrases.filter(Boolean)) {
-    const address = await clip(text);
-    if (mine !== turn) return;
-    if (!address) { await computerVoice(text); } else {
-      player.src = address;
-      await new Promise((done) => { player.onended = player.onerror = player.onpause = done; player.play().catch(done); });
-    }
-    if (mine !== turn) return;
-  }
-}
+voice.missing = (text) => say(LOCAL ? `There is no voice for "${text}" yet. Connect to the internet once, then it stays.` : `The child cannot say "${text}" here.`);
 
 /* ---------- State ---------- */
 const stage = $("stage"), paper = $("paper"), ctx = paper.getContext("2d");
@@ -116,7 +68,7 @@ choose("level", saved.level);
 choose("style", saved.style);
 choose("gesture", saved.pen);
 $("mine").value = saved.mine ?? "";
-$("sound").checked = saved.sound ?? true;
+voice.on = $("sound").checked = saved.sound ?? true;
 pen.gesture = document.querySelector("input[name=gesture]:checked").value;
 
 function showChoices() {
@@ -473,7 +425,7 @@ function fullScreen() { if (document.fullscreenElement) document.exitFullscreen(
 $("tools-open").addEventListener("click", () => $("tools").showModal());
 $("tools").addEventListener("change", async (e) => {
   if (e.target.name === "gesture") { pen.gesture = e.target.value; pen.forget(); save({ pen: e.target.value }); }
-  if (e.target.id === "sound") { save({ sound: e.target.checked }); if (!e.target.checked) hush(); }
+  if (e.target.id === "sound") { save({ sound: e.target.checked }); voice.on = e.target.checked; if (!e.target.checked) hush(); }
   if (e.target.id === "cameras") {
     save({ camera: e.target.value });
     try { await pen.open(e.target.value); await pen.load(); cameraOn = true; say(""); }

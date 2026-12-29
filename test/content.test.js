@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { LESSONS, RECORDED, clipName } from "../public/lessons.js";
 import { canDraw } from "../public/letters.js";
+import { script } from "../voice.js";
 
 const folder = new URL("../public/voice/", import.meta.url);
 
@@ -14,6 +15,12 @@ test("every lesson sentence has a voice clip", () => {
 test("the public voice folder holds lesson sentences only", () => {
   const known = new Set(RECORDED.map(clipName));
   assert.deepEqual(fs.readdirSync(folder).filter((f) => !known.has(f)), []);
+});
+
+test("the voice gets text that it reads well", () => {
+  assert.equal(script("cat"), "Cat.");
+  assert.equal(script("Y. Y is for yoyo."), "Why. Why is for yoyo.");
+  assert.equal(script("Yay! You did it!"), "[happy] Yay! You did it!");
 });
 
 test("every lesson word can be written on the page", () => {

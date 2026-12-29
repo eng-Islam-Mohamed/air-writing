@@ -20,7 +20,7 @@ I built this for my father, who teaches English to young pupils. Writing on pape
 | **Lets the pupil guess** | Only a picture is shown. The pupil thinks of the word and writes it. Help comes step by step, and less help wins more stars. |
 | **Takes the teacher's pictures** | On the teacher's computer, photos and their words become a lesson. They stay in a folder on that computer. |
 | **Plays games** | On the teacher's computer, nine games are played with the hand. The pupil closes two fingers on a word, carries it, and opens them to let it go. |
-| **Speaks** | A young voice says each word, so the pupil can also write from hearing alone. |
+| **Speaks** | A small child says each word, cheers, and comforts after a mistake. The child is not real: its voice was made by a computer. |
 
 | Correct | One letter to write again |
 |---|---|
@@ -59,7 +59,7 @@ flowchart LR
 | Hand tracking, checking, lessons, voice | yes | yes |
 | AI reader and free writing | no | yes, with an OpenRouter key |
 | Lessons made from the teacher's own pictures | no | yes |
-| Young voice for the teacher's own words | the voice of the browser | yes, made once and kept |
+| The child's voice | all lessons and games, and 500 more school words | also any new word: made once, then kept |
 | What leaves the device | nothing | only the drawn line, never the camera picture |
 
 The web edition is a static site with no key and no server code, so it costs nothing to run and there is nothing to steal.
@@ -77,6 +77,8 @@ I also measured the program on films and handwriting made by a script, where the
 | The same in a dark classroom with a fast hand | 39 to 92 % |
 | Other cursive words that were refused | 384 of 384 |
 | Joined words read by the AI reader | 48 of 48 |
+| Hand followed on an imitated office computer (small Intel graphics, two cores at half speed) | 26 to 29 times a second |
+| The same without any graphics | 19 to 26 times a second |
 
 A script writes more neatly than a child. These numbers show where the limits are; they do not replace a real classroom.
 
@@ -106,6 +108,6 @@ Plain JavaScript and Node.js, with no framework and no build step.
 
 - [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) by Google, Apache License 2.0 ([licence](public/vendor/LICENSE)). The hand photos in the demo film are MediaPipe sample pictures.
 - [Andika](https://software.sil.org/andika/) by SIL International, a typeface made for new readers, SIL Open Font License 1.1 ([licence](public/fonts/LICENSE)).
-- The voice clips were made with MiniMax Speech through OpenRouter.
+- The child's voice was designed with ByteDance Seed Audio and speaks through Fish Audio S3 Pro, both through OpenRouter. No real child was recorded.
 
 Made by [Mohamed Islam](https://mohamed-islam-showcase.vercel.app).

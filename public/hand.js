@@ -9,6 +9,7 @@ const LOST_MS = 350; // how long the hand may vanish before the pen lifts
 const FAST = 0.26;   // a hand that moves this part of its own size between two pictures is smeared
 const BLIND_MS = 900; // how long the quick eye alone may follow a smeared hand
 const ARMED_MS = 1500; // how long after it was open a hand may still close to write
+const SLOW_MS = 30;   // a look that takes longer than this loses pictures of the camera
 const FOLD_MS = 500;  // a finger that folds within this time stops the line. A slower one only leans forward
 const WAIT_MS = 800;  // how much of a line is kept while it is unclear if a closed hand is a fist
 const HABIT_MS = 1500; // a pupil who wrote with a raised finger this short ago will do so again
@@ -20,6 +21,14 @@ export { BONES };
 // The screen shows only the middle of the camera picture. A hand at the edge of the screen,
 // over a button for example, is then still whole in front of the camera.
 export const ZOOM = 1.25;
+
+// Some computers only pretend to have graphics: the processor draws them, and slowly.
+function hasGraphics() {
+  const gl = document.createElement("canvas").getContext("webgl2"), info = gl?.getExtension("WEBGL_debug_renderer_info");
+  const name = gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : "";
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return Boolean(gl) && !/swiftshader|basic render|llvmpipe|software/i.test(name);
+}
 
 // For the round mark that shows where the hand is: steady when slow, quick when fast (One Euro
 // filter). The written line never goes through it, because it trails behind a fast hand.
@@ -162,25 +171,40 @@ export class HandPen {
   }
 
   async load() {
-    if (!this.follower) {
-      const files = await FilesetResolver.forVisionTasks("./vendor/wasm");
-      const make = async (runningMode, numHands, confidence) => {
-        const options = (delegate) => ({
-          baseOptions: { modelAssetPath: "./vendor/hand_landmarker.task", delegate }, runningMode, numHands,
-          minHandDetectionConfidence: confidence, minHandPresenceConfidence: confidence, minTrackingConfidence: confidence,
-        });
-        try { return await HandLandmarker.createFromOptions(files, options("GPU")); } catch { return HandLandmarker.createFromOptions(files, options("CPU")); }
-      };
-      this.finder = await make("IMAGE", 2, 0.5);
-      this.follower = await make("VIDEO", 1, 0.4);
-      // Less strict. Used only at a place where the quick eye already sees the hand.
-      this.guesser = await make("IMAGE", 1, 0.15);
+    if (this.follower) { this.warmUp(); return; }
+    const files = await FilesetResolver.forVisionTasks("./vendor/wasm");
+    const make = (delegate) => {
+      const one = (runningMode, numHands, confidence) => HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: "./vendor/hand_landmarker.task", delegate }, runningMode, numHands,
+        minHandDetectionConfidence: confidence, minHandPresenceConfidence: confidence, minTrackingConfidence: confidence,
+      });
+      // The guesser is less strict. It is used only at a place where the quick eye already sees the hand.
+      return one("IMAGE", 2, 0.5).then(async (finder) => ({ finder, follower: await one("VIDEO", 1, 0.4), guesser: await one("IMAGE", 1, 0.15) }));
+    };
+    const use = (engine, tools) => { this.engine = engine; Object.assign(this, tools); return this.warmUp(); };
+    // A graphics card is the fastest. A computer without one counts faster on its processor, so when
+    // the graphics are slow both are timed and the faster one stays.
+    let time = Infinity, tools = null;
+    if (hasGraphics()) {
+      try { time = use("GPU", tools = await make("GPU")); } catch { tools = null; }
+      if (tools && time < SLOW_MS) return;
     }
-    // The first look takes seconds while the graphics card prepares. Do it before the lesson opens.
-    const [whole] = searchViews(this.video.videoWidth, this.video.videoHeight);
+    const other = await make("CPU").catch((err) => { if (!tools) throw err; });
+    if (!other) return;
+    const worse = use("CPU", other) < time ? tools : other;
+    if (worse === other) use("GPU", tools);
+    for (const tool of Object.values(worse ?? {})) tool.close();
+  }
+
+  // The first look takes seconds while the computer prepares, so it is done before the lesson opens.
+  // Gives back how many milliseconds one look takes after that.
+  warmUp() {
+    const [whole] = searchViews(this.video.videoWidth, this.video.videoHeight), times = [];
     this.find(whole);
     this.follow(whole);
     this.guess(whole);
+    for (let i = 0; i < 5; i++) { const t = performance.now(); this.find(whole); times.push(performance.now() - t); }
+    return times.sort((a, b) => a - b)[2];
   }
 
   async open(deviceId) {

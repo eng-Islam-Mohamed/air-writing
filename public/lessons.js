@@ -1,3 +1,5 @@
+import { WORDS } from "./words.js";
+
 const pairs = (text) => text.trim().split(/\s+/).map((p) => p.split(":")).map(([word, picture]) => ({ text: word, picture }));
 
 const ALPHABET = pairs(`apple:🍎 ball:⚽ cat:🐱 dog:🐶 egg:🥚 fish:🐟 goat:🐐 hat:🎩 ice:🧊 juice:🧃 key:🔑 lion:🦁 moon:🌙
@@ -36,14 +38,25 @@ export const LESSONS = [
 export const canGuess = (lesson) => lesson.id === "pictures" || (typeof lesson.items !== "function" && lesson.items.length > 0 && lesson.items.every((i) => i.picture && i.text.length > 1));
 
 /* What the program says about the writing. Each sentence is shown and also spoken. */
-export const PRAISE = ["Well done!", "Excellent!", "Great writing!"];
+export const PRAISE = ["Yay! You did it!", "Wow! Great writing!", "Woohoo! Well done!", "Yes! Excellent!"];
 export const SAY = {
-  correct: "Correct!",
-  wrongWord: "This is not the word. Try again.",
-  wrongLetter: "This is not the letter. Try again.",
-  unclear: "I cannot read it. Write bigger.",
+  correct: "Yes! That's right!",
+  wrongWord: "Oops! That's not the word. Try again!",
+  wrongLetter: "Oops! That's not the letter. Try again!",
+  unclear: "Hmm, I can't read it. Write bigger!",
 };
 export const ASK = "What is it?";
+
+/* What the child says in the games. */
+export const PLAY = {
+  start: ["Hi! Let's play!", "Yay, a game! Are you ready?"],
+  good: ["Yay! You did it!", "Yes! That's right!", "Wow! Super!", "Woohoo! Good job!", "Yes, yes, yes!"],
+  bad: ["Oops! Try again!", "Uh oh! Not that one.", "Almost! One more time!", "Hmm, no. Try another one!"],
+  won: ["Wow! You finished everything!", "Yay! You are a champion!"],
+  pick: ["Ooh, let's see!", "This one? Okay!", "Ooh, what is it?"],
+  idle: ["Come on! It's your turn!", "Come on, let's play!"],
+  away: ["Hey, where are you? Show me your hand!", "Hello? I can't see your hand!"],
+};
 export const again = (letter) => `Write the letter ${letter.toUpperCase()} again.`;
 
 // One tip at a time. A pair is: about one letter, about the whole word.
@@ -69,7 +82,7 @@ const ONE = {
   space: "Leave a little space between the letters.",
 };
 export const tipText = (tip, whole) => (Array.isArray(ONE[tip]) ? ONE[tip][whole ? 1 : 0] : ONE[tip]);
-const PHRASES = [ASK, ...PRAISE, ...Object.values(SAY), ...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(again), ...Object.values(ONE).flat()];
+const PHRASES = [ASK, ...PRAISE, ...Object.values(SAY), ...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(again), ...Object.values(ONE).flat(), ...Object.values(PLAY).flat(), ...WORDS];
 
 /* Every sentence of the lessons has a recorded clip in the "voice" folder. */
 export const RECORDED = [...new Set([...PHRASES, ...LESSONS.flatMap((l) => (typeof l.items === "function" ? [] : l.items).map((i) => i.say ?? i.text))].filter(Boolean))];

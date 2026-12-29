@@ -11,13 +11,15 @@ function pick(kind) {
   return (last[kind] = list[Math.floor(Math.random() * list.length)]);
 }
 
-const plain = (text) => text.trim().replace(/\s+/g, " ").toLowerCase();
-const word = (text) => (/^[a-z][a-z' ]{0,23}$/.test(plain(text)) ? plain(text) : null);
+const plain = (text) => text.trim().replace(/\s+/g, " ").replace(/[.,!?;:]+$/, "").toLowerCase();
+// A single letter is said by its name.
+const word = (text) => (/^[a-z]$/.test(plain(text)) ? plain(text).toUpperCase() : /^[a-z][a-z' ]{0,23}$/.test(plain(text)) ? plain(text) : null);
 
 export class Child {
   constructor(reach, game) {
     this.reach = reach;
     this.signs = game.signs ?? {};
+    this.reads = game.reads;
     this.counts = this.count();
     this.at = performance.now();
     this.called = 0;
@@ -50,12 +52,19 @@ export class Child {
     const more = (kind) => now[kind] > before[kind];
     // A finished game shows many right answers again when it is opened. Only a new one counts.
     if (more("won")) this.say("won");
+    else if (more("whole")) { const text = this.whole(); this.say(text ? "good" : "won", text); }
     else if (more("good")) this.say("good");
     else if (more("bad")) this.say("bad");
     else if (more("pick")) this.say("pick");
   }
 
-  say(kind) {
+  // The word or the sentence that the pupil has built.
+  whole() {
+    const text = [...this.reach.doc.querySelectorAll(this.reads)].map((e) => e.textContent.trim()).join(" ").replace(/\s+/g, " ").replace(/ (?=[.,!?])/g, "").trim();
+    return word(text) ?? text;
+  }
+
+  say(kind, first) {
     this.at = performance.now();
     this.calls = 0;
     clearTimeout(this.wait);
@@ -64,14 +73,14 @@ export class Child {
     const until = performance.now() + (voice.speaking ? 1100 : 0);
     const now = () => {
       if (this.gone) return;
-      if (voice.speaking && performance.now() < until) this.wait = setTimeout(now, 60); else speak(pick(kind));
+      if (voice.speaking && performance.now() < until) this.wait = setTimeout(now, 60); else speak(first, pick(kind));
     };
     this.wait = setTimeout(now, kind === "good" ? 120 : 0);
   }
 
   // The words of this game are fetched before they are needed.
   async learn() {
-    const words = new Set([...this.reach.doc.querySelectorAll(".word-tile, .word-bank .tile, .candy, .wordCard, .word-drop")].map((e) => word(e.textContent)).filter(Boolean));
+    const words = new Set([...this.reach.doc.querySelectorAll(".word-tile, .word-bank .tile, .tiles .tile, .candy, .wordCard, .word-drop, .front-text")].map((e) => word(e.textContent)).filter(Boolean));
     for (const w of [...words].slice(0, 40)) { if (this.gone) return; await clip(w); }
   }
 

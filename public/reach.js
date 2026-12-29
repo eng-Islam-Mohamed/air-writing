@@ -29,6 +29,7 @@ export class Reach {
     if (game.pace) this.slowDown();
     // A game that asks for the whole screen would leave the hand behind.
     win.Element.prototype.requestFullscreen = () => Promise.resolve();
+    if (game.start) doc.querySelector(game.start)?.click();
   }
 
   // Words that fall get their time from the clock of the screen. Here that clock can go slower.

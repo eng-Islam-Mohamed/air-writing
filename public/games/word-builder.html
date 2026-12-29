@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Quest Deluxe · Offline Word Builder</title>
+<style>
+:root{--blue:#1e67d7;--blue2:#54b8ff;--pink:#ff4f9b;--yellow:#ffd84a;--green:#26b968;--red:#ee5573;--ink:#24375e;--soft:#f4f9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 8% 10%,#fff8 0 2.5%,transparent 3%),linear-gradient(180deg,#dff2ff,#f9fbff 62%,#eaf7ff);color:var(--ink);font-family:"Trebuchet MS",Arial,sans-serif}
+.wrap{max-width:1200px;margin:auto;padding:16px}.mast{display:flex;flex-wrap:wrap;gap:15px;align-items:center;justify-content:space-between;background:linear-gradient(110deg,var(--blue),var(--blue2));color:#fff;border:5px solid white;border-radius:28px;padding:15px 18px;box-shadow:0 8px 23px #2563a335}.identity{display:flex;align-items:center;gap:15px}.logo{height:76px;width:76px;display:grid;place-items:center;font-size:41px;border-radius:23px;background:linear-gradient(140deg,#fff3ab,var(--yellow));border:4px solid #fff;box-shadow:0 6px 0 #1256b4}h1{font-size:clamp(28px,4vw,43px);line-height:1;margin:0}.subtitle{font-size:18px;font-weight:800;margin-top:8px}.mast-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.offline{background:#fff;color:#2465b9;border:3px solid #ffe26b;border-radius:18px;padding:10px 13px;text-align:center;font-weight:900;font-size:15px}
+button{font:inherit;font-weight:900;font-size:16px;border:0;border-radius:16px;padding:11px 16px;color:#24375e;background:#c7e6ff;cursor:pointer;box-shadow:0 5px 0 #17284b18;transition:transform .15s,filter .15s}button:hover{filter:brightness(1.03);transform:translateY(-2px)}button:active{transform:translateY(2px)}button:focus-visible,input:focus-visible,textarea:focus-visible,.tile:focus-visible,.slot:focus-visible{outline:4px solid #ffc84a;outline-offset:3px}.btn-yellow{background:#ffdf78}.btn-pink{background:#ffafd0}.btn-green{background:#b8f0cb}.btn-blue{background:#b9e4ff}.btn-purple{background:#d5c8ff}.btn-white{background:#fff}.btn-outline{background:#fff;border:2px solid #cfdeff}.muted{font-size:13px;color:#607296}
+.card{background:#fffffff0;border:4px solid #fff;border-radius:27px;padding:18px;box-shadow:0 10px 28px #265bae1c}.ribbon{display:inline-flex;gap:8px;align-items:center;background:linear-gradient(90deg,var(--pink),#ff8ab8);border-radius:99px;color:white;padding:9px 16px;font-size:18px;font-weight:900;box-shadow:0 5px 0 #ff4f9b22}.topic-strip{margin:14px 0 0;background:#fffcee;border:3px solid #ffe58d;border-radius:18px;padding:10px 17px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900}.topic-strip strong{color:#1655b1;font-size:21px}
+#teacherPanel{margin-top:15px;border:4px solid #ffb3cf;background:linear-gradient(180deg,#fff,#fff9fc);border-radius:26px;padding:18px;box-shadow:0 10px 28px #ff4f9b18}#teacherPanel[hidden]{display:none}.teacher-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.help{background:#f0f7ff;border:2px solid #cfe3ff;padding:10px 13px;border-radius:15px;line-height:1.5;font-weight:700;margin:12px 0}.field{display:flex;flex-direction:column;gap:7px}.field label{font-weight:900;color:#3555a1}.field input,.field textarea{width:100%;border:2px solid #c5d8fa;border-radius:14px;font:700 16px/1.5 "Trebuchet MS",Arial,sans-serif;padding:10px 12px;color:#253b5d;background:#fff}.field textarea{min-height:175px;resize:vertical;white-space:pre-wrap}.edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}.edit-top{display:grid;grid-template-columns:1fr auto;align-items:end;gap:10px}.level-tag{display:inline-block;padding:5px 11px;border-radius:999px;background:#d6f8e1;color:#176641;font-size:13px}.level-tag.medium{background:#fff0a9;color:#805500}.level-tag.hard{background:#ffcfdf;color:#a7275b}.editor-actions{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}.validation{font-weight:800;margin-top:10px;min-height:23px;color:#9f254c}.validation.good{color:#187845}.fineprint{margin:10px 0 0;font-size:13px;line-height:1.5;color:#5a6d91}.file-pick{display:none}
+.levelRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0}.levelRow .label{font-size:18px;font-weight:900}.levelBtn{padding:12px 18px}.easy{background:#b9f3cb}.medium{background:#ffe58a}.hard{background:#ffc1d4}.mixed{background:#cadfff}.levelBtn.active{outline:4px solid #a6caff;box-shadow:0 4px 0 #d2deef}
+.game-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:14px}.picture-stage{border:3px dashed #b4cff9;background:linear-gradient(170deg,#fff,#eff8ff);border-radius:22px;min-height:330px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;margin-top:15px}.picture-emoji{font-size:clamp(83px,12vw,135px);line-height:1.3;text-align:center}.pic-message{font-size:22px;color:#2268bd;font-weight:900;margin:8px 0 5px}.pic-note{font-weight:800;color:#5c7092;text-align:center}.instruction{margin-top:13px;background:#fff8d5;border:2px solid #ffe18a;border-radius:18px;padding:12px;line-height:1.55;font-weight:750}.answer{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:24px 0 12px;min-height:71px}.slot{height:64px;width:62px;border-radius:16px;border:3px dashed #89b5f9;display:grid;place-items:center;background:#f9fcff;font-size:32px;font-weight:900;user-select:none}.slot.lit{background:#f0f8ff;border-color:#316eb5}.slot.done{background:#daffe8;border-style:solid;border-color:var(--green);color:#177446}.slot.is-space{background:none;border:none;width:21px}.slot.wrong{animation:wrong .34s;background:#ffe7ed;border-color:var(--red)}.slot.hover-target{box-shadow:0 0 0 5px #ffd84a88;border-color:var(--blue)}@keyframes wrong{25%{transform:translateX(-4px)}50%{transform:translateX(5px)}75%{transform:translateX(-4px)}}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0 14px;min-height:78px}.tile{height:66px;width:66px;display:grid;place-items:center;font-size:33px;font-weight:900;border-radius:18px;border:3px solid #fff;background:linear-gradient(#fff,#eaf3ff);color:#233b65;box-shadow:0 6px 0 #94b8ef66;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.tile.used{opacity:.18;cursor:default;pointer-events:none}.tile.selected{outline:4px solid #ffb81d;background:#fff1bd}.tile.pulled{opacity:.35}.tile.wrong-tile{animation:wrong .34s}.drag-float{position:fixed;z-index:1000;pointer-events:none;width:64px;height:64px;display:grid;place-items:center;font-size:35px;font-weight:900;color:#23446d;border-radius:19px;background:#fff4b8;border:3px solid #ffb91b;box-shadow:0 12px 24px #12345533;transform:translate(-50%,-50%)}.status{background:#f1f7ff;border-radius:14px;padding:11px 14px;font-weight:900;text-align:center;min-height:45px;margin-top:10px}.status.ok{color:#148245;background:#e1ffe9}.status.bad{color:#ba3157;background:#ffe7ef}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:15px}.stat{border:2px solid #dbeaff;border-radius:17px;background:#f4f9ff;text-align:center;padding:10px}.stat strong{font-size:25px;color:#2067c8;display:block}.stat span{font-size:13px;font-weight:800}.finish{display:none;text-align:center;padding:30px;margin-top:15px}.finish.show{display:block}.finish .cup{font-size:96px}.finish h2{font-size:38px;margin:6px 0;color:#1e67d7}.footer{text-align:center;color:#647997;font-size:13px;margin-top:14px;font-weight:800}
+@media(max-width:850px){.edit-grid{grid-template-columns:1fr}.game-grid{grid-template-columns:1fr}.edit-top{grid-template-columns:1fr}}
+@media(max-width:570px){.wrap{padding:8px}.logo{width:61px;height:61px;font-size:32px}.card{padding:12px}.slot{height:52px;width:48px;font-size:26px}.tile{height:55px;width:53px;font-size:27px}.levelBtn{padding:10px}.stats{grid-template-columns:repeat(3,1fr)}.stats span{font-size:11px}}
+</style>
+</head>
+<body data-game-id="wordquest-default-2026" data-portable="false">
+<div class="wrap">
+  <header class="mast">
+    <div class="identity"><div class="logo">🔤</div><div><h1>Word Quest Deluxe</h1><div class="subtitle">Picture Word Builder · 100% Offline</div></div></div>
+    <div class="mast-actions"><button id="toggleTeacher" class="btn-white">✏️ Edit Word Bank</button><div class="offline">📴 No Wi-Fi needed</div></div>
+  </header>
+  <div class="topic-strip"><span>📚 Current topic: <strong id="topicDisplay">School Objects</strong></span><span id="bankSummary">Your editable word bank</span></div>
+
+  <section id="teacherPanel" aria-label="Teacher's Word Bank">
+    <div class="teacher-head"><div class="ribbon">✏️ Teacher's Word Bank</div><button id="closeTeacher" class="btn-outline">Hide editor</button></div>
+    <div class="help">No coding needed! Write a <b>topic</b>, then put <b>one word per line</b>. Add an optional picture emoji after a <b>|</b> symbol, for example: <b>PEN | 🖊️</b> or <b>FISHING | 🎣</b>. Spaces in words such as <b>SCHOOL BAG</b> are supported. Choose <b>Save &amp; Play</b> when you finish.</div>
+    <div class="edit-top"><div class="field"><label for="topicInput">Lesson topic</label><input id="topicInput" value="School Objects" placeholder="e.g. Hobbies, Jobs, School Objects" maxlength="80"></div><button id="exampleBtn" class="btn-purple">↩ Restore example words</button></div>
+    <div class="edit-grid">
+      <div class="field"><label for="easyInput"><span class="level-tag">EASY · short words</span></label><textarea id="easyInput" spellcheck="false" aria-label="Easy word list"></textarea></div>
+      <div class="field"><label for="mediumInput"><span class="level-tag medium">MEDIUM · longer words</span></label><textarea id="mediumInput" spellcheck="false" aria-label="Medium word list"></textarea></div>
+      <div class="field"><label for="hardInput"><span class="level-tag hard">HARD · challenging words</span></label><textarea id="hardInput" spellcheck="false" aria-label="Hard word list"></textarea></div>
+    </div>
+    <div id="validation" class="validation" role="status"></div>
+    <div class="editor-actions">
+      <button id="savePlayBtn" class="btn-green">✅ Save &amp; Play My Words</button>
+      <button id="downloadGameBtn" class="btn-yellow">⬇️ Download My Custom Offline Game</button>
+      <button id="exportBtn" class="btn-blue">💾 Back Up Word Bank</button>
+      <button id="importBtn" class="btn-pink">📂 Import Word Bank</button>
+      <input id="importFile" class="file-pick" type="file" accept=".json,application/json">
+    </div>
+    <p class="fineprint">Your changes are saved in this browser when possible. For a school computer or USB stick, use <b>Download My Custom Offline Game</b> to get a single HTML file with your topic and vocabulary already built in. Everything works without internet access.</p>
+  </section>
+
+  <div class="levelRow"><span class="label">🎚️ Play:</span><button class="levelBtn easy active" data-level="easy">Easy</button><button class="levelBtn medium" data-level="medium">Medium</button><button class="levelBtn hard" data-level="hard">Hard</button><button class="levelBtn mixed" data-level="all">Mixed</button></div>
+  <div id="gameGrid" class="game-grid">
+    <section class="card"><div class="ribbon">🖼️ Look at the picture</div><div class="picture-stage"><div id="bigEmoji" class="picture-emoji">🖊️</div><div id="picMessage" class="pic-message">What is the word?</div><div id="picNote" class="pic-note">Drag the mixed letters below.</div></div><div class="instruction">✅ A correct letter <b>turns green and stays</b> in its box.<br>↩️ A wrong letter <b>returns</b> to the bank.<br>🖐️ Use a mouse or touchscreen. You can also tap a letter and then tap a box.</div></section>
+    <section class="card"><div class="ribbon">🧩 Build the word</div><div id="answer" class="answer" aria-label="Answer boxes"></div><div id="tiles" class="tiles" aria-label="Mixed letters"></div><div id="status" class="status" role="status">Drag a letter to start!</div><div class="buttons"><button id="resetWord" class="btn-blue">🔄 Reset Word</button><button id="hintBtn" class="btn-pink">💡 Hint</button><button id="nextBtn" class="btn-green" hidden>Next Word ➜</button></div><div class="stats"><div class="stat"><strong id="roundValue">1/4</strong><span>Word</span></div><div class="stat"><strong id="scoreValue">0</strong><span>Completed</span></div><div class="stat"><strong id="difficultyValue">Easy</strong><span>Level</span></div></div></section>
+  </div>
+  <section class="card finish" id="finish"><div class="cup">🏆</div><h2>Excellent work!</h2><p>You completed this word challenge.</p><button id="againBtn" class="btn-yellow">Play Again</button><button id="editAfterFinish" class="btn-pink">Edit My Word Bank</button></section>
+  <div class="footer">Word Quest Deluxe · Self-contained HTML · All words and pictures stay on your device · No internet, Wi-Fi, or apps required.</div>
+</div>
+<script id="embeddedBank" type="application/json">{"topic":"School Objects","easy":[{"word":"PEN","emoji":"🖊️"},{"word":"BOOK","emoji":"📘"},{"word":"BAG","emoji":"🎒"},{"word":"DESK","emoji":"🪑"}],"medium":[{"word":"RULER","emoji":"📏"},{"word":"SLATE","emoji":"🪧"},{"word":"CHAIR","emoji":"🪑"},{"word":"PENCIL","emoji":"✏️"}],"hard":[{"word":"ERASER","emoji":"🧽"},{"word":"MARKER","emoji":"🖍️"},{"word":"SCHOOL BAG","emoji":"🎒"},{"word":"COLOURED PENCILS","emoji":"🖍️"}]}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const levels = ['easy','medium','hard'];
+const bodyId = document.body.dataset.gameId || 'wordquest-default-2026';
+const saveKey = 'wordquest-bank-' + bodyId;
+const originalConfig = JSON.parse($('embeddedBank').textContent);
+const copy = obj => JSON.parse(JSON.stringify(obj));
+let bank = copy(originalConfig), level = 'easy', words = [], round = 0, completed = 0, solved = false;
+let selectedTile = null, pointer = null, dragGhost = null, hovered = null;
+
+try {
+  const previous = localStorage.getItem(saveKey);
+  if (previous) {
+    const parsed = JSON.parse(previous);
+    if (parsed && parsed.topic && levels.some(k => Array.isArray(parsed[k]))) bank = parsed;
+  }
+} catch(err) { /* local file storage may be restricted; portable HTML remains fully functional */ }
+
+function safeStore() { try {localStorage.setItem(saveKey, JSON.stringify(bank));return true;} catch(err) {return false;} }
+function note(msg, good=false){$('validation').textContent=msg;$('validation').className=good?'validation good':'validation';}
+function status(msg, state=''){$('status').textContent=msg;$('status').className='status '+state;}
+function linesOf(k){return (bank[k]||[]).map(x=>x.word+' | '+(x.emoji||'🧩')).join('\n');}
+function fillEditor(){$('topicInput').value=bank.topic;levels.forEach(k=>$(k+'Input').value=linesOf(k));note('');}
+function wordCount(){return levels.reduce((n,k)=>n+(bank[k]||[]).length,0);}
+function updateTitle(){$('topicDisplay').textContent=bank.topic;$('bankSummary').textContent=wordCount()+' words in your bank';document.title='Word Quest · '+bank.topic+' · Offline';}
+function showEditor(show){$('teacherPanel').hidden=!show;$('toggleTeacher').textContent=show?'✕ Hide Word Bank':'✏️ Edit Word Bank';if(show){fillEditor();$('teacherPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}}
+$('toggleTeacher').addEventListener('click',()=>showEditor($('teacherPanel').hidden));
+$('closeTeacher').addEventListener('click',()=>showEditor(false));
+$('editAfterFinish').addEventListener('click',()=>showEditor(true));
+
+function cleanWord(w){return w.toUpperCase().trim().replace(/\s+/g,' ');}
+function parseLines(text,levelName){
+  const items=[];
+  for (const [ix,line] of text.split(/\r?\n/).entries()) {
+    if (!line.trim()) continue;
+    const splitAt=line.indexOf('|');
+    const raw=splitAt<0?line:line.slice(0,splitAt);
+    const emoji=splitAt<0?'🧩':(line.slice(splitAt+1).trim()||'🧩');
+    const word=cleanWord(raw);
+    if (!/^[A-Z]+(?:[ -][A-Z]+)*$/.test(word)) throw Error(levelName+', line '+(ix+1)+': write a word using English letters. Example: SCHOOL BAG | 🎒');
+    if (word.replace(/[^A-Z]/g,'').length>24) throw Error(levelName+', line '+(ix+1)+': use words with up to 24 letters.');
+    if (emoji.length>60) throw Error(levelName+', line '+(ix+1)+': the picture clue is too long.');
+    items.push({word,emoji});
+  }
+  if(items.length>80)throw Error('Please use at most 80 words in '+levelName+'.');
+  return items;
+}
+function readForm(){
+  const topic=$('topicInput').value.trim();
+  if(!topic)throw Error('Please enter a lesson topic.');
+  const data={topic};
+  for (const lev of levels)data[lev]=parseLines($(lev+'Input').value,lev.toUpperCase());
+  if(!levels.some(k=>data[k].length))throw Error('Please add at least one word in any level.');
+  return data;
+}
+function saveForm(startPlaying=true){
+  try {
+    bank=readForm();
+    const didStore=safeStore();
+    updateTitle();
+    note(didStore?'Saved successfully! Your topic and word bank are ready.':'Word bank updated! Download a custom offline game to keep it safely.',true);
+    if(startPlaying){showEditor(false);setLevel(bank[level]?.length?level:levels.find(x=>bank[x].length)||'all');}
+    return true;
+  }catch(err){note(err.message);return false;}
+}
+$('savePlayBtn').addEventListener('click',()=>saveForm(true));
+$('exampleBtn').addEventListener('click',()=>{if(confirm('Replace the text in this editor with the original sample words?')) {bank=copy(originalConfig);fillEditor();note('Example words loaded. Click Save & Play when ready.',true);}});
+
+function downloadBlob(filename,data,mime){
+  const blob=new Blob([data],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,45)||'vocabulary';}
+$('exportBtn').addEventListener('click',()=>{if(saveForm(false))downloadBlob('Word_Quest_'+slug(bank.topic)+'_Word_Bank.json',JSON.stringify(bank,null,2),'application/json');});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    const parsed=JSON.parse(await file.text());
+    if(typeof parsed.topic!=='string'||!levels.every(k=>Array.isArray(parsed[k])))throw Error('This file is not a valid Word Quest word bank.');
+    bank={topic:parsed.topic};
+    for (const k of levels){bank[k]=parsed[k].map(x=>({word:cleanWord(String(x.word||'')),emoji:String(x.emoji||'🧩')}));}
+    fillEditor();note('Imported word bank. Click Save & Play to use it.',true);
+  }catch(err){note(err.message);}finally{e.target.value='';}
+});
+$('downloadGameBtn').addEventListener('click',()=>{
+  if(!saveForm(false))return;
+  const doc=document.documentElement.cloneNode(true);
+  const portableId='custom-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+  doc.querySelector('body').dataset.gameId=portableId;
+  doc.querySelector('body').dataset.portable='true';
+  doc.querySelector('#embeddedBank').textContent=JSON.stringify(bank).replace(/</g,'\\u003c');
+  const fields={topicInput:bank.topic,easyInput:linesOf('easy'),mediumInput:linesOf('medium'),hardInput:linesOf('hard')};
+  for(const id in fields){const f=doc.querySelector('#'+id);f.value=fields[id];f.textContent=fields[id];}
+  doc.querySelector('#teacherPanel').setAttribute('hidden','');
+  const output='<!DOCTYPE html>\n'+doc.outerHTML;
+  downloadBlob('Word_Quest_'+slug(bank.topic)+'_OFFLINE.html',output,'text/html;charset=utf-8');
+  note('Your custom single-file offline game is downloaded. Move it to a USB stick if you wish.',true);
+});
+
+function shuffle(items){const x=[...items];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;}
+function scramble(word){const letters=word.replace(/[^A-Z]/g,'').split('');let x=shuffle(letters);for(let k=0;k<12&&x.join('')===letters.join('')&&new Set(letters).size>1;k++)x=shuffle(letters);return x;}
+function setLevel(next){
+  if(next!=='all'&&!bank[next]?.length){status('This level has no words. Add some in Teacher’s Word Bank.','bad');showEditor(true);return;}
+  level=next;document.querySelectorAll('.levelBtn').forEach(btn=>btn.classList.toggle('active',btn.dataset.level===level));
+  words=shuffle(level==='all'?levels.flatMap(k=>bank[k]):bank[level]);
+  if(!words.length){status('Add some words to play.','bad');showEditor(true);return;}
+  round=0;completed=0;$('gameGrid').style.display='grid';$('finish').classList.remove('show');renderRound();
+}
+document.querySelectorAll('.levelBtn').forEach(btn=>btn.addEventListener('click',()=>setLevel(btn.dataset.level)));
+function updateStats(){$('roundValue').textContent=(round+1)+'/'+words.length;$('scoreValue').textContent=completed;$('difficultyValue').textContent=level==='all'?'Mixed':level.charAt(0).toUpperCase()+level.slice(1);}
+function clearSelected(){document.querySelectorAll('.tile.selected').forEach(x=>x.classList.remove('selected'));selectedTile=null;}
+function renderRound(){
+  clearSelected();solved=false;
+  const item=words[round];$('bigEmoji').textContent=item.emoji||'🧩';$('picMessage').textContent='What is the word?';$('picNote').textContent='Topic: '+bank.topic;
+  $('nextBtn').hidden=true;$('answer').innerHTML='';$('tiles').innerHTML='';
+  const letters=scramble(item.word);
+  [...item.word].forEach((letter,idx)=>{
+    const slot=document.createElement('div');slot.className='slot';slot.dataset.index=idx;
+    if(letter===' '||letter==='-'){slot.classList.add('is-space');slot.textContent=letter==='-'?'-':' ';slot.dataset.fixed='1';}
+    else {slot.tabIndex=0;slot.setAttribute('aria-label','Letter '+(idx+1));slot.addEventListener('click',()=>{if(selectedTile)place(selectedTile,slot);});slot.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&selectedTile){e.preventDefault();place(selectedTile,slot);}});}
+    $('answer').appendChild(slot);
+  });
+  letters.forEach((letter,idx)=>{
+    const tile=document.createElement('div');tile.className='tile';tile.textContent=letter;tile.dataset.letter=letter;tile.tabIndex=0;tile.setAttribute('role','button');tile.setAttribute('aria-label','Letter '+letter);tile.dataset.id='t'+idx;
+    tile.addEventListener('pointerdown',e=>beginPointer(e,tile));
+    tile.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectTile(tile);}});
+    $('tiles').appendChild(tile);
+  });
+  updateStats();status('Drag a letter to the correct position!');
+}
+function selectTile(tile){if(!tile||tile.classList.contains('used')||solved)return;clearSelected();selectedTile=tile;tile.classList.add('selected');status('Now tap an empty letter box.');}
+function beginPointer(event,tile){if(tile.classList.contains('used')||solved||event.button>0)return;event.preventDefault();pointer={id:event.pointerId,tile,x:event.clientX,y:event.clientY,moved:false};try{tile.setPointerCapture(event.pointerId);}catch(err){};}
+function pointerMove(e){
+  if(!pointer||pointer.id!==e.pointerId)return;
+  const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;
+  if(!pointer.moved&&Math.hypot(dx,dy)>9){pointer.moved=true;pointer.tile.classList.add('pulled');dragGhost=document.createElement('div');dragGhost.className='drag-float';dragGhost.textContent=pointer.tile.dataset.letter;document.body.appendChild(dragGhost);}
+  if(!pointer.moved)return;
+  dragGhost.style.left=e.clientX+'px';dragGhost.style.top=e.clientY+'px';
+  const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot:not(.is-space)');
+  if(hovered&&hovered!==over)hovered.classList.remove('hover-target');hovered=over;if(hovered)hovered.classList.add('hover-target');
+}
+function pointerFinish(e){
+  if(!pointer||pointer.id!==e.pointerId)return;
+  const {tile,moved}=pointer;
+  if(dragGhost){dragGhost.remove();dragGhost=null;}
+  tile.classList.remove('pulled');if(hovered){hovered.classList.remove('hover-target');hovered=null;}
+  pointer=null;
+  if(moved){const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot:not(.is-space)');if(target)place(tile,target);else status('Try dropping the letter into a box.');}
+  else selectTile(tile);
+}
+window.addEventListener('pointermove',pointerMove);
+window.addEventListener('pointerup',pointerFinish);
+window.addEventListener('pointercancel',()=>{if(dragGhost)dragGhost.remove();dragGhost=null;if(pointer)pointer.tile.classList.remove('pulled');pointer=null;if(hovered)hovered.classList.remove('hover-target');hovered=null;});
+function place(tile,slot){
+  if(solved||!tile||tile.classList.contains('used')||slot.dataset.locked||slot.dataset.fixed)return;
+  const target=words[round].word[Number(slot.dataset.index)];
+  if(tile.dataset.letter===target){slot.textContent=target;slot.classList.add('done');slot.dataset.locked='1';tile.classList.add('used');clearSelected();status('Correct! The green letter stays.','ok');if(isComplete())winRound();}
+  else {slot.classList.add('wrong');tile.classList.add('wrong-tile');setTimeout(()=>{slot.classList.remove('wrong');tile.classList.remove('wrong-tile');},350);clearSelected();status('Not quite! The letter returned to the bank. Try again.','bad');}
+}
+function isComplete(){return [...$('answer').children].every(x=>x.dataset.locked==='1'||x.dataset.fixed==='1');}
+function winRound(){if(solved)return;solved=true;completed++;updateStats();$('picMessage').textContent=words[round].word;$('nextBtn').hidden=false;$('nextBtn').textContent=round===words.length-1?'Finish Level 🏆':'Next Word ➜';status('Amazing! You built the word!','ok');}
+$('hintBtn').addEventListener('click',()=>{if(solved)return;const slot=[...$('answer').children].find(x=>!x.dataset.locked&&!x.dataset.fixed);if(!slot)return;const want=words[round].word[Number(slot.dataset.index)];const tile=[...$('tiles').children].find(x=>!x.classList.contains('used')&&x.dataset.letter===want);if(tile)place(tile,slot);});
+$('resetWord').addEventListener('click',()=>{if(solved)completed=Math.max(0,completed-1);renderRound();});
+$('nextBtn').addEventListener('click',()=>{if(!solved)return;if(round===words.length-1){$('gameGrid').style.display='none';$('finish').classList.add('show');}else{round++;renderRound();}});
+$('againBtn').addEventListener('click',()=>setLevel(level));
+updateTitle();fillEditor();setLevel('easy');
+</script>
+</body>
+</html>

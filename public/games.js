@@ -240,7 +240,8 @@ function take(now, since) {
   if (!chosen) { pulse = { at: now, x: mark.x, y: mark.y, colour: INK }; return; }
   const box = reach.box(chosen.element);
   pulse = { at: now, box, colour: TARGET };
-  if (chosen.element.matches(`${game.take ?? "x-none"}, .word-drop`)) child?.taken(chosen.element.textContent);
+  const named = chosen.element.matches(`${game.take ?? "x-none"}, .word-drop`) ? chosen.element : game.label && chosen.element.querySelector(game.label);
+  if (named) child?.taken(named.textContent);
   if (reach.take(chosen.element, mark.x, mark.y)) { liftAt = now; target = null; } else target = null;
 }
 
@@ -306,7 +307,7 @@ function draw(now) {
   const size = Math.min(96, Math.max(64, H * 0.115)), away = Math.max(0, now - seenAt - 200);
   drawGlove(ctx, pose.map((p) => ({ x: shown.x + p.x * size, y: shown.y + p.y * size })), size, { fill: grab.closed ? HOLDS : OPEN, alpha: Math.max(0.3, (grab.closed ? 0.92 : 0.8) - away / 900) });
   // A held word is in front of the hand, so that it can be read.
-  const word = reach.held?.moved && !game.line && reach.doc.querySelector(".drag-ghost, .word-ghost, [data-air=ghost]");
+  const word = reach.held?.moved && !game.line && reach.doc.querySelector(".drag-ghost, .drag-float, .word-ghost, [data-air=ghost]");
   if (word) {
     const { x, y, w, h } = reach.box(word);
     ctx.globalCompositeOperation = "destination-out";

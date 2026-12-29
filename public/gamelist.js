@@ -1,9 +1,11 @@
-// The nine games of the teacher. The files in "games" are his own, unchanged. Here stands only what the
+// The games of the teacher. The files in "games" are his own, unchanged. Here stands only what the
 // hand has to know about each of them:
 //   take: words that are carried        drop: where they may be put      chosen: a word that was tapped
 //   not: buttons for the teacher only   editor: his own pages            edit: buttons that open them   back: the one that closes them
 //   line: a line is drawn, no word is lifted   stack: words are pressed, and may be laid on each other
 //   signs: what appears on the screen after a right or a wrong answer, or at the end   says: the teacher's buttons for it
+//   whole (a sign): a word or a sentence is complete now, and the child reads it aloud   reads: where its text stands
+//   label: the part of a pressed card that holds its word   start: the button that closes what is open at the beginning
 //   mute: the game has a machine voice of its own   quiet: the pupil needs time to think, nobody calls
 //   hide: parts that would make the game too tall for one screen          pace: how fast words fall
 export const GAMES = [
@@ -77,5 +79,39 @@ export const GAMES = [
     signs: { pick: "#questionOverlay", won: "#finishOverlay" }, says: { good: "#correctBtn", bad: "#incorrectBtn" }, quiet: true,
     hide: "body > header, body > footer, main > footer, .help, .welcome, .footer",
     how: "Close your fingers on a card to choose it.",
+  },
+  {
+    id: "sentence-builder", name: "Sentence Builder", what: "Put the words in the right order",
+    take: ".word-tile:not(.drag-ghost)", drop: ".drop-slot:not(.filled), .category-zone", chosen: ".word-tile.selected",
+    not: "[data-nav], [data-action=editCurrent], [data-action=answer], #soundTop, #screenTop", editor: ".studio-layout, .library-toolbar", edit: ["[data-nav=studio]"], back: "[data-nav=play]",
+    signs: { good: ".correct-pop", bad: ".wrong-flash", whole: ".complete-overlay" }, reads: ".sentence-slots > *, .fill-sentence > *",
+    hide: ".sidebar, .topbar, .play-hero, .stats-row, .page-head > div:first-child, [data-action=editCurrent], .game-top, .game-instruction, .tip-inline",
+    css: ".app-shell{display:block!important}.content{padding:12px 24px!important}.page-head{justify-content:center!important;margin-bottom:12px!important}.select{max-width:none!important;padding:14px 22px!important;font-size:20px!important}.game-card{min-height:0!important;padding:22px 30px!important}.game-title{margin-top:0!important;text-align:center}.progress-track{margin:14px 0 18px!important}.word-bank{gap:20px!important}.word-tile{font-size:25px!important;padding:16px 26px!important}.drop-slot{font-size:24px!important;min-width:124px!important;min-height:72px!important}.sentence-slots,.fill-sentence{gap:14px!important}.sentence-static{font-size:27px!important}.category-zone{min-height:170px!important}.category-zone strong{font-size:21px!important}.category-chip{font-size:17px!important}.game-buttons .btn{font-size:17px!important;padding:14px 22px!important}",
+    how: "Close your fingers on a word to take it.", carry: "Carry it to its place, then open your fingers.",
+  },
+  {
+    id: "word-builder", name: "Word Builder", what: "Build the word of the picture",
+    take: ".tile:not(.used)", drop: ".slot:not(.is-space):not(.done)", chosen: ".tile.selected",
+    not: "#toggleTeacher, #editAfterFinish", editor: "#teacherPanel", edit: ["#toggleTeacher"], back: "#closeTeacher", start: "#closeTeacher",
+    signs: { bad: ".slot.wrong", whole: "#nextBtn", won: "#finish.show" }, reads: "#picMessage",
+    hide: ".mast, .topic-strip, .instruction, .footer, .stats, .ribbon, #editAfterFinish",
+    css: ".wrap{max-width:1400px!important}.game-grid{grid-template-columns:.6fr 1.4fr!important}.picture-stage{margin-top:0!important;text-align:center}.levelRow{justify-content:center;margin:6px 0 14px!important}.tiles{gap:18px!important}.tile{width:80px!important;height:80px!important;font-size:42px!important}.slot{width:74px!important;height:78px!important;font-size:40px!important}.slot.is-space{width:21px!important}.drag-float{width:80px!important;height:80px!important;font-size:42px!important}",
+    how: "Close your fingers on a letter to take it.", carry: "Carry it to its box, then open your fingers.",
+  },
+  {
+    id: "memory-match", name: "Memory Match", what: "Find two cards that belong together",
+    not: "#editGameBtn, #newRoundBtn, #fullScreenBtn", editor: "#editorView", edit: ["#editGameBtn"], back: "#backToGameBtn", label: ".front-text",
+    signs: { good: ".memory-card.matched", bad: ".memory-card.wrong", won: "#finished.show" }, quiet: true,
+    hide: ".hero, .toolbar, .stats, .message, .footer, .panel-head",
+    css: ".shell{padding:10px 20px!important}.panel{padding:16px!important}.board.many{grid-template-columns:repeat(8,minmax(0,1fr))!important}",
+    how: "Close your fingers on a card to turn it.",
+  },
+  {
+    id: "million", name: "Who Will Win the Million?", what: "Answer every question to reach the million",
+    not: "#homeGlobal, #fullscreenBtn, #soundBtn, #openEditorBtn, #editFromHome, #resetFromHome", editor: "#editorView", edit: ["#openEditorBtn"], back: "#cancelEditorBtn",
+    signs: { good: "#feedback.visible.good", bad: "#feedback.visible.bad", won: "#winView.active" }, quiet: true,
+    hide: ".hero, .topActions, .helpText, .foot, #editFromHome, #resetFromHome",
+    css: ".wrap{padding:6px 0!important}.answers{gap:22px!important}",
+    how: "Close your fingers on an answer to choose it.",
   },
 ];

@@ -57,6 +57,17 @@ export const PLAY = {
   idle: ["Come on! It's your turn!", "Come on, let's play!"],
   away: ["Hey, where are you? Show me your hand!", "Hello? I can't see your hand!"],
 };
+// The sentences of the teacher's game "Sentence Builder". The child reads one aloud when it is complete.
+const SENTENCES = [
+  "I usually play football after school.",
+  "She brushes her teeth every morning.",
+  "We walk to school with our friends.",
+  "My brother likes reading books.",
+  "My mother cooks breakfast every morning.",
+  "We play in the garden after school.",
+  "My sister reads a story before bedtime.",
+];
+const LETTERS = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 export const again = (letter) => `Write the letter ${letter.toUpperCase()} again.`;
 
 // One tip at a time. A pair is: about one letter, about the whole word.
@@ -82,7 +93,7 @@ const ONE = {
   space: "Leave a little space between the letters.",
 };
 export const tipText = (tip, whole) => (Array.isArray(ONE[tip]) ? ONE[tip][whole ? 1 : 0] : ONE[tip]);
-const PHRASES = [ASK, ...PRAISE, ...Object.values(SAY), ...[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(again), ...Object.values(ONE).flat(), ...Object.values(PLAY).flat(), ...WORDS];
+const PHRASES = [ASK, ...PRAISE, ...Object.values(SAY), ...LETTERS, ...LETTERS.map(again), ...SENTENCES, ...Object.values(ONE).flat(), ...Object.values(PLAY).flat(), ...WORDS];
 
 /* Every sentence of the lessons has a recorded clip in the "voice" folder. */
 export const RECORDED = [...new Set([...PHRASES, ...LESSONS.flatMap((l) => (typeof l.items === "function" ? [] : l.items).map((i) => i.say ?? i.text))].filter(Boolean))];

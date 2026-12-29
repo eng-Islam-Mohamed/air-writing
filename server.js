@@ -31,6 +31,10 @@ const HEADERS = {
   "Cache-Control": "no-cache",
 };
 
+// The teacher's games are single files with everything inside them. They may run their own code and
+// may stand in a frame of our own page, but they cannot reach anything outside.
+const GAME = { "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'" };
+
 // Readers sometimes return a digit for a wobbly letter. Pupils only write letters here.
 const DIGITS = { 0: "o", 1: "l", 4: "u", 5: "s", 6: "b", 8: "b", 9: "g" };
 export const clean = (s) => String(s).toLowerCase().replace(/[0145689]/g, (d) => DIGITS[d]).replace(/[^a-z]/g, "");
@@ -153,7 +157,7 @@ function serveFile(req, res, url) {
   fs.stat(file, (err, stat) => {
     if (err || !stat.isFile()) return json(res, 404, { error: "missing" });
     const cache = name.startsWith("/vendor/") || name.startsWith("/fonts/") ? { "Cache-Control": "max-age=604800" } : {};
-    res.writeHead(200, { ...HEADERS, ...cache, "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Content-Length": stat.size });
+    res.writeHead(200, { ...HEADERS, ...cache, ...(/^\/games\/[^/]+\.html$/.test(name) ? GAME : {}), "Content-Type": TYPES[path.extname(file)] || "application/octet-stream", "Content-Length": stat.size });
     fs.createReadStream(file).pipe(res);
   });
 }

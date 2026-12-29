@@ -2,6 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { spawn } from "node:child_process";
+import { GAMES } from "../public/gamelist.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -33,6 +34,18 @@ test("serves the page with a strict security policy", async () => {
   const { status, headers } = await ask("/");
   assert.equal(status, 200);
   assert.match(headers["content-security-policy"], /connect-src 'self'/);
+});
+
+test("a game may run its own code, but reaches nothing outside", async () => {
+  const { status, headers } = await ask("/games/drag-match.html");
+  assert.equal(status, 200);
+  assert.match(headers["content-security-policy"], /default-src 'none'; script-src 'unsafe-inline'/);
+  assert.match(headers["content-security-policy"], /frame-ancestors 'self'/);
+  assert.doesNotMatch((await ask("/games.html")).headers["content-security-policy"], /script-src[^;]*unsafe-inline/);
+});
+
+test("every game in the list has its file and its picture", () => {
+  for (const { id } of GAMES) for (const end of ["html", "jpg"]) assert.ok(fs.existsSync(new URL(`../public/games/${id}.${end}`, import.meta.url)), `${id}.${end}`);
 });
 
 test("never leaves the public folder", async () => {

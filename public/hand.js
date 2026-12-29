@@ -23,7 +23,7 @@ export const ZOOM = 1.25;
 
 // For the round mark that shows where the hand is: steady when slow, quick when fast (One Euro
 // filter). The written line never goes through it, because it trails behind a fast hand.
-class Smoother {
+export class Smoother {
   constructor(minCutoff = 1.4, beta = 0.006) { this.minCutoff = minCutoff; this.beta = beta; this.reset(); }
   reset() { this.last = null; }
   next(x, y, t) {
@@ -79,6 +79,8 @@ export const closedAs = ({ thumb, forward, angle }) => thumb < 0.24 && forward >
 // Decides whether the finger is raised to write. `points` are in screen pixels, `world` in 3D metres.
 // `was` is the previous answer: it takes a clear movement to change it, so the line does not flicker.
 export function penTouches(points, world, gesture, was) {
+  // In the games nothing is written. There the hand that is held up is the one to follow.
+  if (gesture === "take") { const { hangs, index } = reaches(points); return hangs < 0.2 && index > 0.25; }
   if (gesture === "pinch") {
     const d = (a, b) => Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y);
     const size = Math.max(d(WRIST, 9), d(5, 17) * 1.5) || 1;
@@ -440,14 +442,11 @@ export class HandPen {
     return { ...last, points, carried: true };
   }
 
-  // Returns { x, y, down, trail } in stage pixels, or null when no hand is in view.
-  // `trail` holds the places the fingertip has written since the last call, exactly where they were
-  // seen. While it is unclear whether the hand still writes, they are kept back, not lost: a fast
-  // hand travels far in that moment.
-  read(now, stageW, stageH) {
+  // Looks at the newest camera picture. Returns the hand in camera pixels, null when there is none,
+  // or undefined when the camera has sent no new picture.
+  watch(now) {
     const { video } = this;
-    if (this.current) this.current = { ...this.current, trail: [], cut: null };
-    if (!this.follower || !video.srcObject || video.readyState < 2 || !this.fresh) return this.current;
+    if (!this.follower || !video.srcObject || video.readyState < 2 || !this.fresh) return undefined;
     this.fresh = false;
     const vw = video.videoWidth, vh = video.videoHeight;
     // One picture is looked at several times. Hold it still: the camera does not wait.
@@ -455,7 +454,7 @@ export class HandPen {
     this.picture = held ?? video;
     // Some cameras send each picture twice in a dark room.
     const light = this.sight.look(this.picture, vw, vh, this.dim < 90 ? Math.min(9, 105 / Math.max(this.dim, 8)) : 1);
-    if (light === null) { held?.close(); this.picture = null; return this.current; }
+    if (light === null) { held?.close(); this.picture = null; return undefined; }
     this.dim = light;
 
     this.spot = null;
@@ -480,9 +479,21 @@ export class HandPen {
     this.sight.learnRoom(hand?.points ?? (now - this.seenAt < 1500 ? this.last?.points : null));
     if (!hand) {
       if (now - this.seenAt > LOST_MS) this.forget();
-      return this.current;
+      return null;
     }
     if (!hand.carried) this.keep(hand, now);
+    return hand;
+  }
+
+  // Returns { x, y, down, trail } in stage pixels, or null when no hand is in view.
+  // `trail` holds the places the fingertip has written since the last call, exactly where they were
+  // seen. While it is unclear whether the hand still writes, they are kept back, not lost: a fast
+  // hand travels far in that moment.
+  read(now, stageW, stageH) {
+    if (this.current) this.current = { ...this.current, trail: [], cut: null };
+    const hand = this.watch(now);
+    if (!hand) return this.current;
+    const { videoWidth: vw, videoHeight: vh } = this.video;
 
     // The picture fills the stage and is mirrored, like a mirror on the wall.
     const scale = Math.max(stageW / vw, stageH / vh) * ZOOM, ox = (stageW - vw * scale) / 2, oy = (stageH - vh * scale) / 2;

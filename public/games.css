@@ -1,0 +1,34 @@
+/* The games: the same exercise book as the writing lessons. */
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; padding-bottom: 1.2rem; }
+.intro h1 { height: auto; font-size: 2.3rem; line-height: 1.2; text-wrap: balance; background: var(--paper); }
+.intro p { margin: .8rem 0 0; background: var(--paper); font-size: 1.2rem; }
+#demo { width: 100%; aspect-ratio: 2.1; }
+#list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.4rem; }
+#list button { display: block; width: 100%; height: 100%; padding: .6rem .6rem .8rem; text-align: left; background: #fff; border: 0; border-radius: .2rem; box-shadow: 0 1px 6px rgb(23 48 122 / .28); }
+#list button:hover { box-shadow: 0 0 0 4px var(--marker); }
+#list button:disabled { opacity: .6; cursor: progress; }
+#list img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; background: var(--rule); }
+#list b { display: block; margin-top: .5rem; font-size: 1.2rem; }
+#home .note { background: var(--paper); }
+
+#play { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #22396f; }
+#play header { display: flex; align-items: center; gap: .6rem; height: 4.4rem; padding: 0 .8rem; background: var(--paper); border-bottom: 3px solid var(--margin); }
+#play header button { flex: none; padding: .35rem 1rem; border: 2px solid var(--ink); border-radius: 2rem; background: none; font-size: 1rem; font-weight: 700; }
+#play header button:hover { background: #e1edfa; }
+#play h2 { margin: 0 .3rem; font-size: 1.25rem; white-space: nowrap; }
+#play #hint { position: static; transform: none; flex: 1; max-width: none; margin: 0; padding: .3rem .9rem; font-size: 1.15rem; line-height: 1.25; text-align: center; color: var(--ink); background: none; border-radius: .6rem; }
+#play #hint.now { background: var(--marker); }
+#eye { flex: none; position: relative; height: 3.8rem; aspect-ratio: 16 / 9; overflow: hidden; border-radius: .4rem; background: var(--ink); }
+#eye video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+#eye.sees { outline: 3px solid var(--good); }
+#table { position: relative; overflow: hidden; }
+#game { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; background: #fff; }
+/* The hand is only drawn above the game, so the mouse still works there. */
+#over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 1.6rem; font-weight: 700; background: var(--paper); }
+#wait:empty { display: none; }
+
+@media (max-width: 60rem) {
+  .intro { grid-template-columns: minmax(0, 1fr); }
+  #play h2 { display: none; }
+}

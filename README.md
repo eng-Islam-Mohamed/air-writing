@@ -19,6 +19,7 @@ I built this for my father, who teaches English to young pupils. Writing on pape
 | **Shows the movement** | A red pen writes the example in the order and direction taught at school, and slows down in the turns as a hand does. |
 | **Lets the pupil guess** | Only a picture is shown. The pupil thinks of the word and writes it. Help comes step by step, and less help wins more stars. |
 | **Takes the teacher's pictures** | On the teacher's computer, photos and their words become a lesson. They stay in a folder on that computer. |
+| **Plays games** | On the teacher's computer, nine games are played with the hand. The pupil closes two fingers on a word, carries it, and opens them to let it go. |
 | **Speaks** | A young voice says each word, so the pupil can also write from hearing alone. |
 
 | Correct | One letter to write again |

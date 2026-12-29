@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-app-id="question-quest-flexible">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1765d5">
+<title>Question Quest | Choose Your Board Size • Offline Classroom Game</title>
+<style>
+:root{--blue:#1765d5;--deep:#143d91;--sky:#65c8ff;--pink:#f43e8b;--yellow:#ffdc52;--ink:#223461;--green:#27bd75;--red:#ed5472;--muted:#7181a2;--shadow:0 16px 36px #184d971c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font-family:'Trebuchet MS',Verdana,Arial,sans-serif;background:radial-gradient(circle at 8% 10%,#fff 0 1.3%,transparent 1.4%),radial-gradient(circle at 93% 25%,#fff 0 1.6%,transparent 1.8%),linear-gradient(175deg,#d5efff,#eef7ff 54%,#fffaf0);min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}button:disabled{cursor:not-allowed}
+.shell{max-width:1350px;margin:0 auto;padding:14px 18px 30px}
+.mast{background:linear-gradient(110deg,#124bb8,#247fe2 58%,#63c9ff);padding:16px 24px;border:5px solid #fff;border-radius:30px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:15px;color:white;min-width:0}.logo{height:78px;width:78px;display:grid;place-items:center;flex:none;background:linear-gradient(155deg,#fff9a5,#ffd24a);border:4px solid #fff;border-radius:23px;font-size:42px;box-shadow:0 6px 0 #103d8640}
+.mast h1{margin:0;font-weight:1000;font-size:clamp(30px,3.9vw,49px);line-height:1.02;letter-spacing:-1.3px;text-shadow:0 3px 0 #07387988}.mast p{font-size:clamp(13px,1.65vw,21px);font-weight:900;margin:6px 0 0;color:#fff1ad}
+.offline{background:#fff;border:3px solid #ffdf62;border-radius:19px;color:#1652ad;padding:10px 16px;text-align:center;font-weight:1000;line-height:1.45;min-width:160px;box-shadow:0 5px 0 #ffde6940}
+.ticker{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:14px}
+.topic{font-size:clamp(21px,3vw,31px);font-weight:1000;color:#194ca4;overflow-wrap:anywhere}.topic .topicSmall{display:block;color:#6e7fa0;font-size:14px;margin-top:4px;font-weight:800}
+.actionRow{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:2px solid transparent;padding:11px 17px;border-radius:15px;font-size:15px;font-weight:1000;box-shadow:0 5px 0 #1f4d6d12;transition:transform .16s ease}.btn:hover:not(:disabled){transform:translateY(-2px)}.btn:active:not(:disabled){transform:translateY(2px)}
+.btn-blue{background:#e5f2ff;color:#1b5abc;border-color:#b8d8ff}.btn-pink{background:#ffe4ef;color:#bf2771;border-color:#ffb7d5}.btn-yellow{background:linear-gradient(#ffea8b,#ffd351);color:#855500;border-color:#fff2b7}.btn-green{background:#d5ffe7;color:#15835b;border-color:#97e9bd}.btn-red{background:#ffe4e8;color:#a92b47;border-color:#ffc0ca}
+.statsBar{display:flex;align-items:center;justify-content:center;gap:13px;flex-wrap:wrap;margin:15px 0 10px}.stat{background:#fff;border:2px solid #dbeaff;border-radius:15px;padding:9px 17px;min-width:125px;text-align:center;box-shadow:0 4px 12px #173b7612;font-weight:900;color:#48658e}.stat strong{font-size:25px;color:#1a62d1;margin-right:5px}.stat.red strong{color:#dc416a}.stat.green strong{color:#1eaa69}
+.gamePanel{background:#fff;border:5px solid #fff;border-radius:29px;padding:18px;box-shadow:var(--shadow);position:relative}
+.boardTitle{text-align:center;margin:2px auto 13px;font-size:clamp(18px,2.2vw,25px);font-weight:1000;color:#194cb0}.boardTitle span{color:#ed408a}
+.board{display:grid;grid-template-columns:repeat(var(--cols,8),minmax(0,1fr));gap:12px;margin:0 auto;max-width:var(--board-max,none)}
+.tile{min-width:0;aspect-ratio:1.18/1;min-height:93px;border:4px solid #fff;border-radius:21px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;position:relative;box-shadow:0 5px 0 #22529a20,0 8px 17px #214a8d20;transition:transform .16s ease,filter .15s ease;color:#144390;overflow:hidden}
+.tile::after{content:'✦';position:absolute;right:9px;top:3px;font-size:18px;opacity:.35;transform:rotate(20deg)}
+.tile:nth-child(5n+1){background:linear-gradient(155deg,#c9eaff,#9ad4ff)}
+.tile:nth-child(5n+2){background:linear-gradient(155deg,#ffe0f0,#ffc0db)}
+.tile:nth-child(5n+3){background:linear-gradient(155deg,#fff3a2,#ffdc7f)}
+.tile:nth-child(5n+4){background:linear-gradient(155deg,#dbd3ff,#beaaff)}
+.tile:nth-child(5n){background:linear-gradient(155deg,#cef7df,#a6edcb)}
+.tile:not(:disabled):hover{transform:translateY(-4px) scale(1.025);filter:saturate(1.1)}
+.tile .digit{font-size:clamp(26px,3.1vw,42px);font-weight:1000;letter-spacing:-1px;text-shadow:0 2px 0 #ffffffb8}.tile small{font-size:12px;font-weight:900;color:#345f94;letter-spacing:.5px}
+.tile.used{background:linear-gradient(155deg,#fa8392,#e83b69)!important;color:#fff;box-shadow:inset 0 -5px 0 #a51e4c26,0 5px 0 #9f255035;opacity:1;cursor:default}.tile.used .digit{color:white;text-shadow:none}.tile.used small{color:#fff;font-size:12px}.tile.used::after{content:'✓';opacity:.8}
+.tile.empty{background:#eef1f8!important;box-shadow:none;color:#9aa7bf;border-color:#f6f6fb}.tile.empty small{color:#9ba9bf}.tile.empty::after{content:''}
+.legend{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:17px 4px 3px;font-weight:900;font-size:13px;color:#657796}.dot{display:inline-block;width:15px;height:15px;border-radius:5px;vertical-align:-3px;margin-right:5px;border:1px solid white}.dot.available{background:#9fd5ff}.dot.used{background:#ed5472}.dot.empty{background:#e9edf4}
+.helpBanner{margin-top:14px;text-align:center;background:#fff7d8;border:2px solid #ffe79b;border-radius:15px;padding:11px 16px;font-weight:900;color:#8b6d22;font-size:14px}
+.view{display:none}.view.active{display:block}.questionStage{margin:25px auto 0;max-width:1050px;min-height:490px;border-radius:30px;border:5px solid #fff;background:linear-gradient(160deg,#fdfdff,#f4faff);box-shadow:var(--shadow);padding:28px 34px 35px;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center}
+.questionIndex{border-radius:100px;background:#ffe35d;color:#1649a0;padding:10px 20px;box-shadow:0 6px 0 #f4b73d3d;font-size:22px;font-weight:1000}.questionTitle{margin-top:19px;font-size:clamp(17px,2.4vw,23px);font-weight:1000;text-transform:uppercase;letter-spacing:1px;color:#d93c88}
+.questionText{font-size:clamp(29px,4.3vw,58px);font-weight:1000;line-height:1.32;overflow-wrap:anywhere;white-space:pre-wrap;max-width:900px;margin:23px 0;color:#1f448a}
+.answerBox{margin:12px 0;padding:16px;border:3px solid #aaecc6;border-radius:19px;background:#e9fff2;font-size:clamp(19px,2.3vw,28px);font-weight:900;white-space:pre-wrap;overflow-wrap:anywhere;max-width:900px;width:100%;color:#116743}.answerBox strong{display:block;font-size:15px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.questionButtons{display:flex;gap:13px;flex-wrap:wrap;justify-content:center;margin-top:28px}.homeBtn{background:linear-gradient(150deg,#ffea87,#ffc839);font-size:clamp(20px,2vw,26px);padding:16px 31px;border:4px solid #fff;color:#935a00;box-shadow:0 6px 0 #dc9d3490;border-radius:20px;font-weight:1000}
+.note{font-weight:800;color:#8d9ab1;font-size:13px;margin:16px 0 0}.winMsg{display:none;margin:10px 0 0;background:#edfff4;border:2px solid #9be6b9;border-radius:14px;padding:14px;text-align:center;font-weight:1000;color:#1a8a52}.winMsg.show{display:block}
+.editor{display:none;margin:17px auto 0;background:white;border:5px solid white;border-radius:28px;padding:18px;box-shadow:var(--shadow)}.editor.active{display:block}
+.editorHead{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.editorHead h2{margin:0;color:#1b58b9;font-size:clamp(23px,3vw,34px)}.editorHead p{color:#7183a4;font-weight:800;margin:4px 0}
+.editorPill{background:#ffebad;color:#a2691d;border:2px solid #ffdb75;border-radius:12px;padding:8px 13px;font-weight:900}
+.fields2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field label{font-weight:1000;color:#315ba4}.field input,.field textarea{display:block;width:100%;border:2px solid #c8ddfa;background:#f7fbff;border-radius:12px;padding:11px 12px;color:#1d386f;font-weight:800;resize:vertical}.field textarea{min-height:76px;line-height:1.45}.field input:focus,.field textarea:focus{background:white}
+.editorTools{border:2px solid #dbe8ff;background:#f4f9ff;border-radius:17px;padding:14px;margin-top:16px}.editorTools h3{margin:0 0 8px;font-size:19px;color:#1d5dbb}.editorTools .subtext{color:#5c729d;font-weight:800;line-height:1.5;font-size:13px}.toolButtons{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.questionRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}.qRow{border:2px solid #dbe9fc;border-radius:18px;background:#fff;padding:13px;min-width:0}.qRow:nth-child(5n+1){border-color:#b4dcff;background:#f6fbff}.qRow:nth-child(5n+2){border-color:#ffc8df;background:#fff8fc}.qRow:nth-child(5n+3){border-color:#ffe39d;background:#fffdf5}.qRow:nth-child(5n+4){border-color:#d9c9ff;background:#fbf9ff}.qRow:nth-child(5n){border-color:#bdebd0;background:#f8fffb}
+.qNum{font-weight:1000;color:#d63883;margin-bottom:8px;font-size:18px}.qRow textarea{width:100%;border:2px solid #d4e1f5;border-radius:11px;min-height:65px;padding:9px 11px;background:#fff;resize:vertical;line-height:1.4;font-weight:750;color:#233a65}.qRow input{width:100%;border:2px solid #dce5f5;border-radius:11px;padding:9px 10px;background:#fff;font-weight:750;color:#233a65;margin-top:8px}.miniLabel{color:#61789f;font-size:12px;font-weight:900;display:block;margin:6px 0 4px}.stickyActions{position:sticky;bottom:0;margin-top:16px;background:#fff9edeb;backdrop-filter:blur(12px);border:2px solid #ffe0a2;border-radius:16px;padding:12px;display:flex;gap:11px;justify-content:space-between;align-items:center;flex-wrap:wrap;z-index:5}.status{font-size:14px;font-weight:900;color:#527294;flex:1}.status.good{color:#13825b}.status.warn{color:#ba3d65}
+#bulkText{min-height:126px}#importFile{display:none}
+.countCard{margin-top:16px;background:linear-gradient(110deg,#e4f3ff,#fff4cc);border:2px solid #cee4ff;border-radius:20px;padding:15px}.countTop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.countInput{width:120px!important;min-height:57px;font-size:28px;font-weight:1000;text-align:center;color:#134fa3!important;border:3px solid #ffcd46!important;background:white!important}.countHelp{font-size:13px;font-weight:800;color:#516b98;margin-top:7px;line-height:1.5}.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.presetBtn{background:white;border:2px solid #c6ddff;color:#1b5db7;border-radius:12px;padding:7px 12px;font-size:14px}.presetBtn:hover{background:#fff5d5}.countLabel{font-size:19px;font-weight:1000;color:#194ca4}.footer{text-align:center;color:#6d83a7;font-size:13px;font-weight:900;margin-top:20px}
+@media(max-width:900px){.board{grid-template-columns:repeat(min(var(--cols,8),5),minmax(0,1fr))}.tile{min-height:76px}.fields2{grid-template-columns:1fr}.questionStage{min-height:440px}}
+@media(max-width:620px){.shell{padding:9px}.mast{padding:12px;gap:10px}.logo{height:60px;width:60px;font-size:29px}.offline{display:none}.board{grid-template-columns:repeat(min(var(--cols,8),4),minmax(0,1fr));gap:7px}.tile{min-height:65px;border-radius:15px;border-width:2px}.tile .digit{font-size:28px}.tile small{font-size:10px}.gamePanel{padding:10px}.questionRows{grid-template-columns:1fr}.questionStage{padding:16px;min-height:390px;margin-top:14px}.questionText{font-size:clamp(27px,7vw,43px)}.actionRow{justify-content:flex-start}.statsBar{gap:6px}.stat{min-width:100px;padding:6px}.stat strong{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="mast">
+ <div class="brand"><div class="logo" aria-hidden="true">🎁</div><div><h1>Question Quest</h1><p>Your Questions • Your Board Size • Classroom Challenge</p></div></div>
+ <div class="offline">🌟 Classroom Edition<br>📴 100% OFFLINE</div>
+</header>
+<div id="boardView" class="view active">
+ <div class="ticker"><div class="topic" id="boardTopic">The Mystery Board<span class="topicSmall" id="boardSub">Choose a number. Answer the question. Have fun!</span></div>
+ <div class="actionRow"><button class="btn btn-pink" id="editButton">✏️ Teacher Editor</button><button class="btn btn-blue" id="fullScreenButton">⛶ Full Screen</button><button class="btn btn-red" id="resetBoardButton">↺ New Round</button></div></div>
+ <div class="statsBar"><div class="stat"><strong id="totalStat">20</strong> Questions</div><div class="stat red"><strong id="usedStat">0</strong> Chosen</div><div class="stat green"><strong id="leftStat">20</strong> Available</div></div>
+ <main class="gamePanel"><div class="boardTitle">✨ Pick one of the <span id="boardCountTitle">20 mystery numbers!</span> ✨</div><div class="board" id="board" aria-label="Question board with editable numbered choices"></div>
+ <div class="legend"><span><i class="dot available"></i> Ready to choose</span><span><i class="dot used"></i> Already chosen</span><span><i class="dot empty"></i> No question yet</span></div><div class="winMsg" id="completeMsg">🏆 Fantastic! All available questions are finished. Start a new round to play again!</div>
+ </main>
+ <div class="helpBanner">👆 Click a number to open its question. After answering, press HOME. The chosen number turns RED and cannot be selected again. Your progress is saved on this computer, so you can continue later.</div>
+</div>
+<section id="questionView" class="view" aria-live="polite"><div class="questionStage"><div id="chosenNum" class="questionIndex">QUESTION 01</div><div class="questionTitle" id="questionTopic">SPEAK & SHINE</div><div id="activeQuestion" class="questionText">Your question appears here.</div>
+ <div id="answerBox" class="answerBox" hidden><strong>💡 Suggested Answer</strong><span id="answerText"></span></div>
+ <div class="questionButtons"><button id="answerReveal" class="btn btn-green" hidden>💡 Reveal Answer</button><button id="homeButton" class="homeBtn">🏠 HOME — BACK TO BOARD</button></div><p class="note">This number has already been marked as chosen.</p></div></section>
+<section id="editorView" class="editor" aria-label="Teacher question editor"><div class="editorHead"><div><h2>📝 Teacher's Question Bank</h2><p>Choose how many numbers you want, then write your questions. No coding required!</p></div><div class="editorPill" id="editorPill">Teacher Zone • 20 Cards</div></div>
+<div class="fields2"><div class="field"><label for="topicInput">🎯 Your lesson topic / wheel title</label><input type="text" id="topicInput" maxlength="100" placeholder="Example: 1MS • School Objects"></div><div class="field"><label for="subtitleInput">💬 Instructions for pupils</label><input id="subtitleInput" type="text" maxlength="160" placeholder="Choose a number and answer the question!"></div></div>
+<div class="countCard"><div class="countTop"><div class="field"><label for="countInput" class="countLabel">🔢 How many numbered squares?</label><input id="countInput" class="countInput" type="number" min="1" max="100" step="1" value="20" inputmode="numeric"></div><div style="font-weight:900;color:#57709a;flex:1">You decide! Choose just 5, 10, 12, 20, 30, 40, or any number from 1 to 100. Only that many squares and questions will appear.</div></div><div class="presets" id="countPresets"><button type="button" class="presetBtn" data-n="5">5 squares</button><button type="button" class="presetBtn" data-n="10">10 squares</button><button type="button" class="presetBtn" data-n="15">15 squares</button><button type="button" class="presetBtn" data-n="20">20 squares</button><button type="button" class="presetBtn" data-n="30">30 squares</button><button type="button" class="presetBtn" data-n="40">40 squares</button></div><div class="countHelp">💡 Changing the number updates the editor immediately. Questions in hidden higher numbers are kept in case you increase the board later. Save &amp; Play to apply.</div></div>
+<div class="editorTools"><h3>⚡ Quick Question Bank</h3><div class="subtext">Paste one question per line, up to your selected number of squares. Click “Fill Questions From List” to replace question texts from number 01 onwards. Answers you already wrote stay unchanged. Or edit the numbered cards below one by one.</div><div class="field" style="margin-top:10px"><label for="bulkText">Bulk paste questions — one question per line</label><textarea id="bulkText" placeholder="What is your favourite hobby?&#10;Name five school objects.&#10;Make a sentence with 'can'."></textarea></div><div class="toolButtons"><button class="btn btn-blue" id="bulkApply">📋 Fill Questions From List</button><button class="btn btn-yellow" id="clearQuestions">🧽 Clear Current Questions</button><button class="btn btn-pink" id="restoreDemo">🎲 Load Sample Questions</button></div></div>
+<div class="questionRows" id="questionRows"></div>
+<div class="editorTools"><h3>💾 Keep your game safe — even without Wi-Fi</h3><p class="subtext">“Save & Play” stores your changes and played numbers on this device, so you can continue another day. “Download My Offline Game” creates one complete HTML file with your topic, chosen board size and questions, ready for a USB stick. The exported game starts with all numbers available.</p>
+<div class="toolButtons"><button class="btn btn-green" id="exportGame">⬇ Download My Offline Game (.html)</button><button class="btn btn-blue" id="backupQuestions">⬇ Save Question Bank (.json)</button><button class="btn btn-blue" id="importQuestions">⬆ Load Question Bank (.json)</button><input type="file" accept=".json,application/json" id="importFile"></div></div>
+<div class="stickyActions"><div id="editStatus" class="status">Edit the questions, then save your lesson.</div><div class="actionRow"><button class="btn btn-blue" id="cancelEditing">✖ Back to Board</button><button class="btn btn-yellow" id="savePlay">✅ Save & Play</button></div></div>
+</section>
+<footer class="footer">🌈 Created for fun English lessons • All features work offline • No Wi-Fi, accounts, or external libraries needed.</footer>
+</div>
+<script id="embedded-data" type="application/json">{}</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const LIMIT=100;
+const key='questionQuestFlexible:'+document.documentElement.dataset.appId;
+// The sample bank is included in this single HTML file: no network needed.
+const demoText=[
+'Name three school objects.','Spell the word “teacher”.','What are the seven days of the week?','Say three hobbies.','Make a sentence with “I like”.',
+'Name four colours.','What do you usually do in the morning?','Name three family members.','Say two things you can do.','Make a negative sentence with “don’t”.',
+'What is your favourite subject? Why?','Name four animals.','Make a sentence using “there is”.','Describe your best friend in two sentences.','What did you do yesterday?',
+'Give the past form of “go”, “eat” and “see”.','Make a question using “Did”.','Name three jobs.','What do you usually eat for breakfast?','Say three places in your school.',
+'Make a sentence using “can’t”.','What is your favourite sport?','Spell the word “beautiful”.','Name three things in your schoolbag.','What do you do after school?',
+'Say a sentence using “always”.','Name the four seasons.','Give three regular verbs in the past.','Name two irregular verbs.','Ask your friend a question with “Where”.',
+'What is the opposite of “big”?','Describe today’s weather.','Make a sentence with “because”.','Name five fruits or vegetables.','Say two classroom rules.',
+'What did people use in the past instead of smartphones?','Ask a question beginning with “Who”.','Describe your favourite hobby.','Make a sentence with “used to”.','Tell us one thing you love about your school.'
+];
+const sampleAnswers={2:'T-E-A-C-H-E-R',3:'Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday',16:'went, ate, saw',27:'spring, summer, autumn, winter',31:'small'};
+const safeCount=n=>Number.isFinite(Number(n))?Math.max(1,Math.min(LIMIT,Math.round(Number(n)))):20;
+const defaultState=()=>({topic:'The English Challenge',subtitle:'Choose a number, read the question, and give your answer!',count:20,questions:Array.from({length:LIMIT},(_,i)=>({text:demoText[i]||'',answer:sampleAnswers[i+1]||''})),used:[]});
+const blank=()=>({text:'',answer:''});
+let state=defaultState(),draft=null,currentId=null,view='board';
+function norm(raw){
+ const d=defaultState(),q=Array.isArray(raw?.questions)?raw.questions:[],count=safeCount(raw?.count??20);
+ return {topic:String(raw?.topic||d.topic).slice(0,100),subtitle:String(raw?.subtitle||d.subtitle).slice(0,160),count,
+ questions:Array.from({length:LIMIT},(_,i)=>({text:typeof q[i]==='string'?q[i].slice(0,2000):String(q[i]?.text??d.questions[i].text).slice(0,2000),answer:String(q[i]?.answer??d.questions[i].answer).slice(0,2000)})),
+ used:[...new Set((Array.isArray(raw?.used)?raw.used:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=count))]};
+}
+function saved(){try{const item=localStorage.getItem(key);return item?JSON.parse(item):null}catch(_){return null}}
+function persist(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch(_){return false}}
+function readEmbedded(){try{return JSON.parse($('embedded-data').textContent)}catch(_){return {}}}
+state=norm(saved()||readEmbedded());
+function show(name){view=name;$('boardView').classList.toggle('active',name==='board');$('questionView').classList.toggle('active',name==='question');$('editorView').classList.toggle('active',name==='editor');window.scrollTo({top:0,behavior:'instant'});}
+function stat(){
+ const active=state.questions.slice(0,state.count),ready=active.filter(q=>q.text.trim()).length,selected=state.used.filter(n=>n<=state.count&&active[n-1]?.text.trim()).length;
+ $('totalStat').textContent=ready;$('usedStat').textContent=selected;$('leftStat').textContent=ready-selected;
+ $('completeMsg').classList.toggle('show',ready>0&&selected>=ready);
+}
+function renderBoard(){
+ $('boardTopic').firstChild.textContent=state.topic||'Question Quest';$('boardSub').textContent=state.subtitle||'Choose a number and answer!';
+ $('boardCountTitle').textContent=state.count+' mystery numbers!';
+ const b=$('board');b.textContent='';
+ const c=state.count,cols=c<=4?c:c<=9?3:c<=16?4:c<=25?5:c<=35?7:8;
+ b.style.setProperty('--cols',String(cols));b.style.setProperty('--board-max',String(cols*145+(cols-1)*12)+'px');
+ b.setAttribute('aria-label',`Question board with ${c} numbered choices`);
+ const used=new Set(state.used);
+ for(let i=1;i<=c;i++){
+  const el=document.createElement('button');el.type='button';el.className='tile';
+  const num=String(i).padStart(2,'0');const ready=!!state.questions[i-1]?.text.trim();const chosen=used.has(i);
+  if(chosen)el.classList.add('used');if(!ready)el.classList.add('empty');
+  el.disabled=chosen||!ready;el.setAttribute('aria-label',`Question ${num}: ${chosen?'already chosen':ready?'available':'not set'}`);
+  const digit=document.createElement('span');digit.className='digit';digit.textContent=num;
+  const sub=document.createElement('small');sub.textContent=chosen?'DONE':ready?'PICK ME':'NOT SET';
+  el.append(digit,sub);if(!el.disabled)el.addEventListener('click',()=>openQuestion(i));b.appendChild(el);
+ }
+ stat();
+}
+function openQuestion(n){
+ if(n<1||n>state.count||state.used.includes(n)||!state.questions[n-1]?.text.trim())return;
+ state.used.push(n);persist();currentId=n;const q=state.questions[n-1];
+ $('chosenNum').textContent='QUESTION '+String(n).padStart(2,'0');$('questionTopic').textContent=state.topic||'YOUR CHALLENGE';
+ $('activeQuestion').textContent=q.text;$('answerText').textContent=q.answer;$('answerBox').hidden=true;
+ $('answerReveal').hidden=!q.answer.trim();$('answerReveal').textContent='💡 Reveal Answer';renderBoard();show('question');
+}
+function returnHome(){currentId=null;renderBoard();show('board');}
+function setStatus(msg,type=''){const el=$('editStatus');el.textContent=msg;el.className='status '+type;}
+function drawRows(){
+ const rows=$('questionRows');rows.textContent='';$('editorPill').textContent='Teacher Zone • '+draft.count+' Cards';
+ $('countInput').value=draft.count;
+ for(let i=0;i<draft.count;i++){
+  const q=draft.questions[i]||blank();
+  const row=document.createElement('article');row.className='qRow';
+  const label=document.createElement('div');label.className='qNum';label.textContent='QUESTION '+String(i+1).padStart(2,'0');
+  const qLab=document.createElement('label');qLab.className='miniLabel';qLab.textContent='Question text';qLab.htmlFor='qi'+i;
+  const qInput=document.createElement('textarea');qInput.id='qi'+i;qInput.className='qInput';qInput.value=q.text;qInput.maxLength=2000;qInput.placeholder='Type a question for pupils...';qInput.rows=2;
+  qInput.addEventListener('input',()=>draft.questions[i].text=qInput.value);
+  const aLab=document.createElement('label');aLab.className='miniLabel';aLab.textContent='Optional answer (hidden until revealed)';aLab.htmlFor='ai'+i;
+  const aInput=document.createElement('input');aInput.id='ai'+i;aInput.className='aInput';aInput.type='text';aInput.maxLength=2000;aInput.value=q.answer;aInput.placeholder='Optional suggested answer';
+  aInput.addEventListener('input',()=>draft.questions[i].answer=aInput.value);
+  row.append(label,qLab,qInput,aLab,aInput);rows.appendChild(row);
+ }
+}
+function buildEditor(){
+ draft=JSON.parse(JSON.stringify(state));
+ $('topicInput').value=draft.topic;$('subtitleInput').value=draft.subtitle;drawRows();
+ setStatus('Edit '+draft.count+' questions or change the number of squares. Save & Play when finished.');
+}
+function changeCount(n){
+ if(!draft)return;draft.count=safeCount(n);drawRows();
+ setStatus('Your board will have '+draft.count+' numbered squares. Click Save & Play to apply.','good');
+}
+function grabEdits(){
+ if(!draft)return state;
+ return {topic:$('topicInput').value.trim()||'Question Quest',subtitle:$('subtitleInput').value.trim()||'Choose a number and answer the question!',count:draft.count,questions:draft.questions,used:state.used.slice()};
+}
+function saveEdits(){
+ state=norm(grabEdits());const ok=persist();renderBoard();
+ setStatus(ok?'Saved! Your '+state.count+'-square board is ready.':'Saved for this session. Download the offline HTML file to keep your work.',ok?'good':'warn');
+ return ok;
+}
+function escapeJsonForScript(data){return JSON.stringify(data).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');}
+function downloadBlob(blob,name){const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function filename(){return (state.topic||'Classroom').replace(/[^a-z0-9\- ]/gi,'').trim().replace(/\s+/g,'_').slice(0,45)||'Classroom'}
+function downloadGame(){
+ saveEdits();const script=$('embedded-data'),prev=script.textContent,appId=document.documentElement.dataset.appId;
+ const fresh='qqflex-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+ try{
+  document.documentElement.dataset.appId=fresh;
+  script.textContent=escapeJsonForScript({...state,used:[]});
+  const page='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  downloadBlob(new Blob([page],{type:'text/html;charset=utf-8'}),'Question_Quest_'+state.count+'_Questions_'+filename()+'_Offline.html');
+  setStatus('Downloaded! This file keeps your '+state.count+' questions and opens with a fresh board.','good');
+ }finally{document.documentElement.dataset.appId=appId;script.textContent=prev;}
+}
+function downloadBank(){
+ saveEdits();downloadBlob(new Blob([JSON.stringify({version:2,topic:state.topic,subtitle:state.subtitle,count:state.count,questions:state.questions.slice(0,state.count)},null,2)],{type:'application/json'}),'Question_Bank_'+state.count+'_'+filename()+'.json');
+ setStatus('Your '+state.count+'-question backup was downloaded.','good');
+}
+function loadBankFile(e){
+ const file=e.target.files?.[0];if(!file)return;
+ const reader=new FileReader();reader.onload=()=>{
+  try{
+   const data=JSON.parse(String(reader.result));
+   if(!Array.isArray(data.questions)||data.questions.length<1||data.questions.length>LIMIT)throw Error('The file needs 1 to '+LIMIT+' questions.');
+   const count=safeCount(data.count??data.questions.length);
+   const clean={...data,count,questions:data.questions,used:[]};
+   state=norm(clean);persist();buildEditor();renderBoard();
+   setStatus('Question bank loaded! Board size: '+state.count+'. Click Save & Play.','good');
+  }catch(err){setStatus('Could not load this question bank: '+err.message,'warn')}
+ };
+ reader.readAsText(file);e.target.value='';
+}
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{});}
+$('editButton').addEventListener('click',()=>{buildEditor();show('editor')});
+$('countInput').addEventListener('change',e=>changeCount(e.target.value));
+$('countPresets').addEventListener('click',e=>{const btn=e.target.closest('button[data-n]');if(btn)changeCount(btn.dataset.n)});
+$('fullScreenButton').addEventListener('click',fullscreen);
+$('resetBoardButton').addEventListener('click',()=>{if(!state.used.length)return;if(confirm('Start a new round? All '+state.count+' numbers will become available again. Your questions will stay saved.')){state.used=[];persist();renderBoard();}});
+$('homeButton').addEventListener('click',returnHome);
+$('answerReveal').addEventListener('click',()=>{const box=$('answerBox');box.hidden=!box.hidden;$('answerReveal').textContent=box.hidden?'💡 Reveal Answer':'🙈 Hide Answer'});
+$('cancelEditing').addEventListener('click',()=>{const changed=JSON.stringify(grabEdits())!==JSON.stringify(state);if(changed&&!confirm('Leave the editor without saving your latest changes?'))return;draft=null;renderBoard();show('board')});
+$('savePlay').addEventListener('click',()=>{saveEdits();draft=null;show('board')});
+$('bulkApply').addEventListener('click',()=>{
+ const lines=$('bulkText').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ if(!lines.length){setStatus('Paste at least one question first.','warn');return}
+ lines.slice(0,draft.count).forEach((line,i)=>draft.questions[i].text=line.slice(0,2000));drawRows();
+ setStatus('Filled '+Math.min(lines.length,draft.count)+' questions. Click Save & Play to keep them.','good');
+});
+$('clearQuestions').addEventListener('click',()=>{
+ if(confirm('Clear the '+draft.count+' currently visible questions? Click Save & Play to confirm your changes.')){
+  for(let i=0;i<draft.count;i++)draft.questions[i]=blank();drawRows();
+  setStatus('Visible questions cleared. You can type new questions now.','warn');
+ }
+});
+$('restoreDemo').addEventListener('click',()=>{
+ if(confirm('Replace the visible questions with the sample English questions?')){
+  const demo=defaultState();for(let i=0;i<draft.count;i++)draft.questions[i]={...demo.questions[i]};drawRows();
+  setStatus('Sample questions loaded. Click Save & Play to apply.','good');
+ }
+});
+$('exportGame').addEventListener('click',downloadGame);
+$('backupQuestions').addEventListener('click',downloadBank);
+$('importQuestions').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',loadBankFile);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&view==='question')returnHome()});
+renderBoard();show('board');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Writing: games to play with the hand</title>
+<meta name="theme-color" content="#17307a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✍️</text></svg>">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="games.css">
+<script type="module" src="games.js"></script>
+</head>
+<body>
+
+<main id="home">
+  <div class="page">
+    <p class="ways"><a href="./">Writing</a><b aria-current="page">Games</b></p>
+    <div class="intro">
+      <div>
+        <h1>Take the words with your hand</h1>
+        <p>Move your open hand to a word. Close thumb and finger to take it. Carry it to its place and open your fingers.</p>
+      </div>
+      <canvas id="demo" role="img" aria-label="A hand takes a word, carries it to a gap and lets it go"></canvas>
+    </div>
+    <ul id="list"></ul>
+    <p id="home-note" class="note" role="alert"></p>
+    <p class="privacy">Camera video stays on this computer.</p>
+  </div>
+</main>
+
+<section id="play" hidden aria-label="Game">
+  <header>
+    <button id="leave" type="button">Games</button>
+    <h2 id="name"></h2>
+    <p id="hint" role="status"></p>
+    <button id="slower" type="button" hidden></button>
+    <button id="teacher" type="button">Teacher’s page</button>
+    <button id="full" type="button" title="Full screen (F)">Full screen</button>
+    <div id="eye"><video id="camera" playsinline muted></video></div>
+  </header>
+  <div id="table">
+    <iframe id="game" title="Game" allow="autoplay"></iframe>
+    <canvas id="over"></canvas>
+    <p id="wait" role="status"></p>
+  </div>
+</section>
+</body>
+</html>

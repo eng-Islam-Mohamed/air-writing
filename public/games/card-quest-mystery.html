@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#6946c5" />
+<title>Card Quest — Picture Gallery Edition (Offline)</title>
+<style>
+:root{--navy:#263257;--deep:#19213c;--purple:#7050cd;--violet:#9169ea;--pink:#fb69a9;--gold:#ffdc78;--light:#f7f7ff;--line:#e5e6f3;--mute:#72809a;--ink:#2f3750;font-family:Trebuchet MS,Arial,system-ui,sans-serif;font-synthesis:none}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;}body{color:var(--ink);background:radial-gradient(ellipse at 4% 3%,#ffe1ef 0,transparent 29%),radial-gradient(ellipse at 94% 7%,#d9eeff 0,transparent 28%),linear-gradient(150deg,#f8f6ff,#edf7ff 60%,#fcf5eb)}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #ffbc3b;outline-offset:3px}input,textarea,select{color:#263653}textarea{resize:vertical}*[hidden]{display:none!important}
+header{padding:17px clamp(15px,3vw,42px);background:linear-gradient(115deg,#573cb6,#8661d5 57%,#dc78ba);border-bottom:5px solid #fff;color:#fff;box-shadow:0 10px 27px #5946ad20;position:relative;overflow:hidden}header:before{content:'♠  ♥  ♣  ♦';position:absolute;right:23%;top:-42px;font-size:86px;letter-spacing:25px;color:#ffffff0f;transform:rotate(-13deg)}.header-inner{max-width:1500px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;position:relative}.brand{display:flex;align-items:center;gap:13px}.brand-icon{height:68px;width:68px;flex:none;background:linear-gradient(145deg,#fff,#ffeccd);color:#7350d4;border-radius:20px;border:3px solid #fff;box-shadow:0 5px 0 #3d277e70,0 8px 18px #321e6d29;transform:rotate(-8deg);display:grid;place-items:center;font-size:39px}.brand h1{font-size:clamp(27px,3.4vw,43px);line-height:1;margin:0;letter-spacing:-1px;font-weight:1000;text-shadow:0 3px 0 #3f27774c}.brand small{color:#fff4b2;display:block;font-weight:900;font-size:13px;margin-top:7px;letter-spacing:.35px}.header-buttons{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.topbtn{border:2px solid #ffffff83;background:#ffffff1c;color:#fff;font-weight:900;border-radius:13px;padding:11px 14px;box-shadow:0 3px 0 #472d8b50}.topbtn:hover{background:#ffffff33}.topbtn.active{color:#533aa6;background:#fff}.topbtn.sound-off{opacity:.75}
+main{max-width:1510px;margin:0 auto;padding:23px clamp(11px,2.3vw,34px) 46px}.welcome{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap;margin:2px 3px 15px}.welcome h2{font-size:clamp(22px,2.6vw,34px);font-weight:1000;color:#30365d;margin:0}.welcome p{margin:5px 0 0;color:#72809a;font-weight:650;font-size:14px}.pill{border:2px solid #ffe097;background:#fff4be;color:#90630b;display:inline-flex;gap:6px;align-items:center;border-radius:30px;padding:7px 14px;font-weight:1000;font-size:13px;white-space:nowrap}.score-row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.team-chip{flex:1 1 185px;background:white;display:flex;align-items:center;gap:12px;padding:12px 14px;border:2px solid #e2e7f1;border-radius:18px;box-shadow:0 5px 0 #dce5ef;min-width:164px;transition:.2s}.team-chip.active{border-color:#bba3ff;box-shadow:0 5px 0 #e0d4ff,0 0 0 3px #bba3ff24;transform:translateY(-2px)}.token{width:43px;height:43px;display:grid;place-items:center;background:linear-gradient(140deg,var(--token),white);border:4px dashed #ffffffc9;border-radius:50%;box-shadow:0 0 0 3px var(--token);font-size:20px;color:#fff;flex:none}.team-name{font-size:13px;font-weight:1000;color:#56627f;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}.team-score{font-size:25px;font-weight:1000;color:#384167;line-height:1.1}.current-tag{display:inline-block;background:#efebff;color:#744dcc;font-size:10px;border-radius:6px;padding:3px 5px;margin-left:5px}
+.table-shell{border:7px solid #c29e69;border-radius:30px;padding:10px;background:#835b42;box-shadow:0 17px 37px #4b375741}.table-felt{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#209780 0%,#0a776b 58%,#065c5a 100%);min-height:440px;border:4px solid #e8d39b;border-radius:20px;padding:19px clamp(12px,2.1vw,32px) 31px;color:#fff}.table-felt:before{content:'';position:absolute;inset:17px;border:2px dashed #ffffff4e;border-radius:16px;pointer-events:none}.table-felt:after{content:'♣';position:absolute;top:40%;left:46%;font-size:240px;color:#fff;opacity:.035;pointer-events:none}.table-bar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:3px 0 18px;z-index:1}.table-title{font-size:clamp(18px,2.2vw,29px);font-weight:1000;color:#ffedbc;text-shadow:0 2px 1px #053f40}.table-sub{font-size:13px;color:#cff9e7;font-weight:800;margin-top:4px}.table-commands{display:flex;gap:8px;flex-wrap:wrap}.table-btn{background:#ffffff20;color:white;border:2px solid #e1faec99;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:900}.table-btn:hover{background:#ffffff36}.count-chip{background:#ffedb9;color:#36634e;font-size:13px;font-weight:1000;padding:8px 13px;border-radius:12px}.cards-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(137px,1fr));gap:17px 15px;align-content:start;justify-items:center;max-width:1350px;margin:0 auto}.play-card{--tone:#8055d4;position:relative;width:100%;max-width:200px;aspect-ratio:0.71;border:5px solid #fff;border-radius:14px;background:#fff;padding:0;box-shadow:0 8px 0 #06544b,0 12px 17px #003e3570;transition:transform .22s,box-shadow .22s;min-width:0;color:#3a2d56;text-align:center;user-select:none}.play-card:hover:not(:disabled){transform:translateY(-9px) rotate(-1deg);box-shadow:0 13px 0 #06544b,0 20px 25px #003f367a}.play-card:active:not(:disabled){transform:translateY(-3px)}.play-card.selected{opacity:.8}.play-card.used{background:linear-gradient(145deg,#e8f8ee,#fff);border-color:#bde6ca;box-shadow:0 6px 0 #06544b;cursor:default;opacity:.77}.play-card.used.wrong{background:#f6e9eb;border-color:#f4ccd2}.play-card.used .card-core{filter:saturate(.25);opacity:.7}.card-core{border:2px solid var(--tone);border-radius:7px;position:absolute;inset:4px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:repeating-linear-gradient(45deg,#fff 0 10px,#faf8ff 10px 20px);overflow:hidden}.card-core:before{content:'';position:absolute;inset:6px;border:1px solid #dacfc5;border-radius:4px;pointer-events:none}.suit{position:absolute;font-weight:1000;font-size:19px;color:var(--tone);line-height:1}.suit.tl{left:9px;top:9px}.suit.br{right:9px;bottom:9px;transform:rotate(180deg)}.card-badge{font-size:10px;letter-spacing:1.3px;color:#8b859d;font-weight:1000;text-transform:uppercase;margin-bottom:10px}.topic-title{position:relative;z-index:1;max-width:94%;padding:10px 5px;font-size:clamp(15px,1.6vw,22px);font-weight:1000;color:var(--tone);overflow-wrap:anywhere;line-height:1.08;text-wrap:balance}.card-emblem{font-size:clamp(28px,3vw,40px);color:var(--tone);line-height:1}.card-id{font-size:11px;color:#9189a2;font-weight:900;margin-top:10px}.stamped{position:absolute;z-index:2;bottom:13%;left:5%;width:90%;border:3px solid #268f69;color:#197953;background:#f0ffedf2;border-radius:10px;transform:rotate(-11deg);font-weight:1000;padding:7px 0;font-size:15px;box-shadow:0 4px 15px #fff}.used.wrong .stamped{border-color:#c36a85;color:#ad425f;background:#fff4f5ed}.empty-board{position:relative;text-align:center;padding:100px 12px;font-size:22px;font-weight:900;z-index:1}.help{margin:18px 3px 0;background:#fff;border:2px dashed #c8b7e9;border-radius:18px;padding:13px 16px;color:#6c628e;font-size:14px;font-weight:800}.bottom-actions{display:flex;gap:10px;justify-content:flex-end;margin:13px 0}.utility-btn{background:white;color:#66508f;border:2px solid #e7dcfc;border-radius:12px;font-weight:900;padding:10px 14px}.utility-btn:hover{background:#f7f0ff}
+/* EDITOR */
+.editor-wrap{max-width:1280px;margin:auto}.edit-hero{background:linear-gradient(115deg,#6650c4,#ad6fd6);color:#fff;border-radius:25px;padding:25px 26px;box-shadow:0 11px 26px #8f74ce34;margin-bottom:17px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}.edit-hero h2{margin:0;font-size:clamp(25px,3vw,38px);font-weight:1000}.edit-hero p{margin:9px 0 0;color:#f1e8ff;font-weight:750}.edit-card{background:white;border:2px solid var(--line);border-radius:23px;padding:clamp(15px,2vw,25px);margin-bottom:16px;box-shadow:0 9px 23px #647da017}.edit-card h3{margin:0 0 13px;color:#424069;font-size:22px;font-weight:1000}.section-note{font-size:13px;line-height:1.5;color:#71809b;margin:0 0 17px}.field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.field{display:flex;flex-direction:column;gap:7px;min-width:0}.field label{font-size:12px;letter-spacing:.4px;font-weight:1000;color:#656582;text-transform:uppercase}.field input,.field textarea,.field select{width:100%;min-height:44px;border:2px solid #e1e4f2;border-radius:11px;padding:10px 12px;background:#fcfcff;outline:none;font-size:15px}.field textarea{min-height:76px}.field input:focus,.field textarea:focus,.field select:focus{border-color:#a084ee;box-shadow:0 0 0 3px #dcd1fd}.editor-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.action{border:2px solid transparent;border-radius:12px;padding:11px 17px;font-weight:1000;background:#ebe9f6;color:#514c75;font-size:14px;box-shadow:0 3px 0 #d7d5e8}.action:hover{filter:brightness(.98)}.action.primary{background:linear-gradient(120deg,#7351d4,#9566df);color:white;box-shadow:0 4px 0 #593da6}.action.green{background:#19a57b;color:white;box-shadow:0 4px 0 #087655}.action.pink{background:#fff0f7;color:#c04083;border-color:#f5cbe0}.action.gold{background:#fff1b9;color:#75500c;border-color:#ffe28c}.action.danger{background:#fff2f2;color:#c9515b;border-color:#ffd0d4}.divider{height:1px;background:#ebe9f4;margin:19px 0}.team-edit{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}.team-edit .field{min-width:175px;flex:1}.editor-controls{display:flex;gap:11px;align-items:end;flex-wrap:wrap}.editor-controls .field{width:170px}.card-edit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}.card-edit-row{border:2px solid #e7e7f6;background:linear-gradient(140deg,#fff,#fcfbff);border-radius:18px;padding:13px}.card-edit-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:12px}.card-num{font-size:13px;font-weight:1000;background:#ece5ff;color:#7252cb;border-radius:9px;padding:6px 11px}.tiny-btn{border:1px solid #e1dcf3;color:#644eb0;background:#f7f3ff;border-radius:9px;padding:7px 9px;font-size:12px;font-weight:900}.tiny-btn.delete{background:#fff0f2;color:#c74563;border-color:#f8d2da}.entry-fields{display:grid;grid-template-columns:1fr 110px;gap:9px}.entry-fields .question-field{grid-column:1/-1}.entry-fields .field input,.entry-fields .field textarea{font-size:14px}.note-box{border-radius:15px;background:#f3eeff;border:2px dashed #d4c6fa;color:#695695;padding:11px 13px;font-size:13px;line-height:1.5;font-weight:750}.bulk-area{min-height:94px;width:100%;border:2px solid #e1e4f2;border-radius:13px;padding:12px;font-size:14px}.teacher-footer{position:sticky;bottom:12px;z-index:8;background:#ffffffee;backdrop-filter:blur(12px);border:2px solid #e7e0f8;box-shadow:0 12px 32px #5c52a42f;border-radius:18px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.save-info{color:#68748e;font-size:12px;font-weight:900}.teacher-footer .editor-actions{justify-content:flex-end}.badge-count{font-size:13px;background:#f1f1fc;border-radius:10px;padding:6px 11px;color:#6c5bb5;font-weight:900}
+/* MODAL */
+.overlay{position:fixed;inset:0;z-index:50;background:#15182cd9;display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(5px);overflow:auto}.modal-panel{width:min(960px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:linear-gradient(160deg,#fff,#f5f1ff);border:4px solid #fff;border-radius:27px;box-shadow:0 26px 0 #151c2968,0 30px 90px #0007;padding:18px clamp(14px,2.2vw,26px) 22px}.modal-top{display:flex;align-items:center;justify-content:space-between;gap:13px;margin-bottom:7px}.modal-top h3{color:#504071;font-size:clamp(19px,2.1vw,26px);margin:0}.close-btn{width:42px;height:42px;border-radius:50%;border:2px solid #e8e4f0;background:white;color:#73658f;font-size:21px;font-weight:900}.modal-center{display:flex;justify-content:center;align-items:center;min-height:300px;padding:8px 0}.flip-card{width:min(480px,90%);height:clamp(280px,45vh,410px);perspective:1200px}.flip-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.85,.2,1.03)}.flip-card.flipped .flip-inner{transform:rotateY(180deg)}.flip-side{position:absolute;inset:0;border:8px solid white;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 13px 30px #51437e50;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:27px 26px}.flip-front{background:repeating-linear-gradient(45deg,#fff 0 20px,#f9f6ff 20px 40px);outline:3px solid var(--tone);outline-offset:-14px}.flip-front .front-symbol{font-size:57px;color:var(--tone)}.flip-front .front-topic{font-size:clamp(30px,5vw,52px);color:var(--tone);font-weight:1000;overflow-wrap:anywhere;line-height:1.1;max-width:100%}.flip-front .front-small{color:#8e85a1;font-size:13px;text-transform:uppercase;font-weight:1000;letter-spacing:2px;margin:9px 0}.flip-back{background:linear-gradient(147deg,#faf6ff,#fff);transform:rotateY(180deg);outline:3px solid var(--tone);outline-offset:-14px}.flip-back .back-topic{font-size:13px;font-weight:1000;color:var(--tone);text-transform:uppercase;letter-spacing:2px;margin-bottom:11px}.flip-back .big-question{font-size:clamp(19px,2.7vw,30px);font-weight:1000;line-height:1.24;color:#263457;max-width:100%;max-height:40%;overflow:auto;overflow-wrap:anywhere}.flip-back .big-question:empty{display:none}.question-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;width:100%;max-width:100%;margin-top:12px}.question-images[hidden]{display:none!important}.question-images img{width:100%;height:110px;object-fit:contain;background:#fff;border:2px solid #ddd9ef;border-radius:14px;padding:6px;box-shadow:0 4px 12px #6a5da21f}.image-note{margin-top:10px;font-size:12px;font-weight:900;color:#756a92}.upload-box{grid-column:1/-1;background:#f8f6ff;border:2px dashed #d5c9fb;border-radius:14px;padding:12px}.upload-box input[type=file]{display:block;width:100%;margin-bottom:8px}.upload-help{font-size:12px;line-height:1.5;color:#746a91;font-weight:800}.image-preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px;margin-top:10px}.image-preview{position:relative;background:#fff;border:2px solid #e2ddf5;border-radius:12px;padding:6px}.image-preview img{width:100%;height:72px;object-fit:contain;display:block;border-radius:8px;background:#fff}.image-preview button{position:absolute;top:5px;right:5px;border:none;background:#ffeff4;color:#b23859;border-radius:999px;width:24px;height:24px;font-weight:1000;box-shadow:0 2px 5px #0002}.mini-note{grid-column:1/-1;font-size:12px;color:#7a7291;font-weight:800;line-height:1.45}.modal-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:10px}.modal-actions .action{font-size:15px}.hintline{font-size:13px;font-weight:800;color:#857b98;text-align:center;margin:10px 0 0}.finish-icon{font-size:60px;text-align:center;margin-top:7px}.finish-title{text-align:center;color:#5643a1;font-size:36px;margin:5px 0}.finish-text{text-align:center;font-size:19px;font-weight:900;color:#606483;margin:9px 0 22px}.finish-scores{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.finish-scores div{background:#f1ecff;border:2px solid #e1d4fe;border-radius:13px;padding:12px 16px;font-size:18px;color:#6a4db7;font-weight:1000}.confetti-piece{position:fixed;pointer-events:none;top:-35px;z-index:80;width:12px;height:22px;animation:fallconfetti 3.5s linear forwards}@keyframes fallconfetti{to{transform:translateY(115vh) rotate(900deg);opacity:0}}#toast{position:fixed;z-index:90;bottom:20px;left:50%;transform:translateX(-50%) translateY(110px);max-width:calc(100vw - 28px);background:#2c2c54;color:#fff;padding:13px 21px;border-radius:13px;box-shadow:0 9px 30px #231d4b6b;font-weight:900;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;text-align:center}#toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}footer{text-align:center;color:#828ba4;font-size:12px;font-weight:800;margin-top:20px}
+@media(max-width:900px){.field-grid{grid-template-columns:1fr 1fr}.card-edit-list{grid-template-columns:1fr}.cards-grid{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:13px}.play-card{max-width:180px}.modal-panel{max-height:95dvh}.flip-card{height:340px}}
+@media(max-width:530px){.brand-icon{width:49px;height:49px;font-size:30px;border-radius:15px}.brand h1{font-size:28px}.brand small{font-size:11px}.header-buttons{width:100%}.topbtn{padding:9px 12px;font-size:12px}.field-grid{grid-template-columns:1fr}.table-shell{padding:5px;border-width:5px;border-radius:23px}.table-felt{padding:15px 13px 20px;border-width:2px}.table-felt:before{inset:8px}.cards-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.play-card{border-width:3px;border-radius:10px}.card-core{inset:3px;border-width:1px}.topic-title{font-size:clamp(11px,3.4vw,17px)}.card-emblem{font-size:22px}.card-badge,.card-id{font-size:8px;margin:4px 0}.suit{font-size:12px}.suit.tl{left:4px;top:4px}.suit.br{right:4px;bottom:4px}.stamped{font-size:10px;border-width:2px}.field textarea{min-height:70px}.question-images{grid-template-columns:repeat(2,minmax(0,1fr))}.question-images img{height:84px}.flip-card{height:320px;width:min(360px,100%)}.flip-side{padding:19px}.flip-front .front-topic{font-size:31px}.modal-actions .action{flex:1 1 43%;font-size:13px;padding:10px 8px}.teacher-footer{bottom:4px}.team-chip{flex-basis:140px;min-width:135px;padding:9px}.team-score{font-size:20px}.token{width:36px;height:36px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style>
+/* IMAGE GALLERY EDITION: larger revealed card, per-card image count, and zoom */
+.flip-card{transition:width .32s ease,height .32s ease}
+.flip-card.has-pictures.flipped{width:min(860px,98%);height:clamp(440px,69dvh,690px)}
+.flip-card.has-pictures.flipped .flip-back{justify-content:flex-start;padding:16px 25px 18px;overflow:hidden}
+.flip-card.has-pictures .flip-back .back-topic{margin-bottom:4px}
+.flip-card.has-pictures .flip-back .big-question{font-size:clamp(18px,2.1vw,27px);max-height:85px;line-height:1.15;margin:4px 0;flex-shrink:0}
+.flip-card.has-pictures .flip-back .points{margin-top:8px;padding:7px 22px;font-size:23px;flex-shrink:0}
+.flip-card.has-pictures .flip-back .question-images{flex:1;min-height:100px;max-height:calc(100% - 130px);margin:10px 0 4px;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.flip-card.has-pictures .flip-back .question-images[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+.flip-card.has-pictures .flip-back .question-images[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flip-card.has-pictures .flip-back .question-images[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.flip-card.has-pictures .flip-back .question-images[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.flip-card.has-pictures .question-images button{width:100%;height:100%;min-height:0;background:#fff;border:2px solid #dcd7ef;border-radius:13px;padding:6px;cursor:zoom-in;display:flex;align-items:center;justify-content:center;transition:transform .16s ease,border-color .16s ease;overflow:hidden}
+.flip-card.has-pictures .question-images button:hover{transform:scale(1.012);border-color:#8867d9}
+.flip-card.has-pictures .question-images img{width:100%;height:100%;max-height:none;min-height:0;object-fit:contain;background:transparent;border:0;border-radius:9px;padding:0;box-shadow:none;pointer-events:none}
+.zoom-hint{font-size:11px;color:#806fa0;font-weight:900;flex-shrink:0}
+.picture-viewer{position:fixed;inset:0;z-index:100;background:#101329ef;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px}
+.picture-viewer[hidden]{display:none!important}
+.picture-viewer-top{width:min(1140px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff;font-size:18px;font-weight:1000}
+.picture-viewer-top button,.picture-viewer-arrows button{border:2px solid #ffffffa0;background:#ffffff1e;color:#fff;border-radius:14px;font-weight:900;padding:11px 17px}
+.picture-viewer-top button:hover,.picture-viewer-arrows button:hover{background:#ffffff40}
+.picture-viewer img{display:block;width:min(1100px,100%);height:min(76dvh,820px);object-fit:contain;background:#fff;border-radius:17px;padding:12px;box-shadow:0 20px 60px #0008}
+.picture-viewer-arrows{display:flex;align-items:center;justify-content:center;gap:17px;color:white;font-weight:900}
+@media(max-width:700px){.flip-card.has-pictures.flipped{width:100%;height:clamp(360px,67dvh,580px)}.flip-card.has-pictures.flipped .flip-back{padding:13px 15px 15px}.flip-card.has-pictures .flip-back .big-question{font-size:18px;max-height:60px}.flip-card.has-pictures .flip-back .question-images{max-height:calc(100% - 112px)}.flip-card.has-pictures .flip-back .question-images[data-count="3"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.flip-card.has-pictures .question-images button{padding:3px}.picture-viewer img{height:72dvh}}
+
+.suspense-setting{display:flex;gap:9px;align-items:center;margin-top:15px;background:#fff4d5;border:2px solid #f8db85;border-radius:12px;padding:10px 14px;color:#70531c;font-size:14px;font-weight:900}.suspense-setting input{width:20px;height:20px;accent-color:#7653d7;flex:none}
+.bonus-editor{border-color:#f2cd7a;background:linear-gradient(150deg,#fffdf5,#fff9e8)}.bonus-description{grid-column:1/-1;background:#fff3ca;border:1px solid #eed9a1;color:#765821;font-weight:800;border-radius:11px;padding:10px 12px;font-size:13px}.bonus-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 15px;color:#655786;font-size:13px}.bonus-catalog div{padding:8px;background:#faf7ff;border-radius:10px}.suspense-banner{border:2px solid #e5bee0;background:linear-gradient(90deg,#fff2fa,#fff6d0);color:#93537f;border-radius:14px;padding:13px 15px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px;font-weight:1000;text-align:center}.pulse-note{font-size:22px;animation:pulse-note .45s infinite alternate}@keyframes pulse-note{to{transform:scale(1.4) rotate(15deg)}}
+.flip-card.bonus-glow:not(.flipped){animation:bonus-glow .85s ease-in-out infinite alternate}@keyframes bonus-glow{from{filter:drop-shadow(0 0 2px #fff00044)}to{filter:drop-shadow(0 0 24px #ffdf60ee)}}
+.back-number{color:#9b8fba;font-size:12px;font-weight:1000;letter-spacing:2px;margin-bottom:8px}.bonus-icon{font-size:clamp(39px,5vw,56px);line-height:1.1;margin-bottom:6px}.bonus-effect{color:#57457d;font-size:15px;text-align:center;font-weight:900;margin:9px}.target-choice{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:900;margin:14px}.target-choice select{padding:10px;border-radius:12px;border:2px solid #ceb1ec;max-width:100%}.bonus-action-bar{padding:9px;border:2px solid #ead7a3;background:#fffcf1;border-radius:17px;margin-top:12px}.bonus-action-bar .modal-actions{margin-top:6px}.perk{display:inline-block;background:#eee7ff;color:#7054b8;font-size:10px;font-weight:1000;margin:4px 4px 0 0;padding:4px 6px;border-radius:6px}.perk.shield{background:#e2f6ef;color:#228362}.perk.skip{background:#fff0da;color:#ac6525}
+.play-card.used{background:#d9dcdf;border-color:#aab0b8;box-shadow:0 5px 0 #064a40}.play-card.used .card-core{filter:grayscale(1);opacity:.58}.play-card.used .stamped{background:#4b5663ee;border-color:#fff;color:white;transform:rotate(-8deg)}.play-card.used.wrong .stamped{background:#6e6270ee;border-color:#fff;color:white}
+@media(max-width:700px){.bonus-catalog{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.suspense-banner{font-size:13px}.entry-fields{grid-template-columns:1fr}.flip-card{height:340px}.flip-back .big-question{font-size:clamp(17px,4vw,28px)}.flip-back .points{font-size:20px}}
+</style></head>
+<body>
+<header><div class="header-inner">
+  <div class="brand"><div class="brand-icon" aria-hidden="true">🃏</div><div><h1>Card Quest</h1><small>MYSTERY BONUS EDITION · 100% OFFLINE</small></div></div>
+  <nav class="header-buttons" aria-label="Game navigation"><button class="topbtn active" id="navPlay">♠ Card Table</button><button class="topbtn" id="navEdit">✎ Teacher Studio</button><button class="topbtn" id="soundBtn" aria-pressed="true">♫ Sound: ON</button></nav>
+</div></header>
+<main>
+<section id="playScreen">
+  <div class="welcome"><div><h2 id="lessonTitle">Pick a card. Face the surprise!</h2><p>Pick a topic card to reveal a question or mystery bonus. Every used card stays locked.</p></div><span class="pill">★ NO MONEY · JUST LEARNING ★</span></div>
+  <div id="scoreRow" class="score-row" aria-label="Team scores"></div>
+  <div class="table-shell"><div class="table-felt">
+    <div class="table-bar"><div><div class="table-title">♣ The Card Table</div><div class="table-sub" id="turnInfo">Your turn!</div></div><div class="table-commands"><span class="count-chip" id="countInfo">0 cards left</span><button class="table-btn" id="nextTeamBtn">↪ Next Team</button><button class="table-btn" id="shuffleBtn">⤨ Shuffle Cards</button></div></div>
+    <div class="cards-grid" id="cardsGrid" aria-label="Cards to choose"></div>
+  </div></div>
+  <div class="help">💡 <strong>How to play:</strong> The pupil picks a face-down card showing a <strong>topic</strong>. Flip to see a question <strong>or a mystery bonus</strong>. The teacher awards the points, applies the bonus and locks the used card. Numbers are hidden until the flip.</div>
+  <div class="bottom-actions"><button id="undoBtn" class="utility-btn">↶ Undo Last Result</button><button id="resetBtn" class="utility-btn">↻ New Round</button></div>
+</section>
+<section id="editScreen" hidden><div class="editor-wrap">
+  <div class="edit-hero"><div><h2>✎ Teacher Studio</h2><p>Your cards. Your topics. Your questions. Your marks. Everything works offline.</p></div><span class="pill">♠ ♥ ♦ ♣ MAKE YOUR OWN GAME</span></div>
+  <div class="edit-card"><h3>① Game Settings</h3><p class="section-note">Choose your teams and card count. Turn on the mysterious suspense sound before any bonus card flips!</p><div class="field-grid"><div class="field"><label for="gameTitleInput">Lesson title</label><input id="gameTitleInput" maxlength="90" placeholder="My English Revision"/></div><div class="field"><label for="teamCountInput">Number of teams</label><select id="teamCountInput"><option value="1">1 — Whole class</option><option value="2">2 teams</option><option value="3">3 teams</option><option value="4">4 teams</option></select></div><div class="field"><label for="cardCountInput">Number of cards (1–100)</label><input id="cardCountInput" type="number" min="1" max="100" step="1" value="12"/></div></div><div class="team-edit" id="teamNames"></div><label class="suspense-setting"><input id="suspenseInput" type="checkbox" checked> 🎵 Suspense sound BEFORE a bonus flips (identical for good and bad bonuses)</label><div class="editor-actions" style="margin-top:16px"><button class="action gold" id="setCountBtn">Apply Card Number</button><span class="badge-count" id="editorCount">12 cards</span></div></div>
+  <div class="edit-card"><h3>② Design Your Playing Cards</h3><p class="section-note">The <strong>first face</strong> shows only the TOPIC (no card number or bonus warning). The <strong>second face</strong> reveals either a QUESTION and marks or a secret BONUS. Repeat important questions on different cards so weaker pupils can hear and recall the answer.</p><div class="note-box">🎨 You choose the topic of EVERY card and the exact bonus it hides. The same suspense melody plays before both positive and negative bonuses, so pupils cannot guess the outcome.</div><div class="editor-actions" style="margin-top:13px"><button class="action primary" id="addCardBtn">＋ Add Question Card</button><button class="action gold" id="addBonusBtn">✨ Add Mystery Bonus Card</button><button class="action" id="scrollBottomBtn">↓ Go to last card</button></div><div id="cardEditList" class="card-edit-list"></div><div class="editor-actions"><button class="action primary" id="addCardBottomBtn">＋ Add Question Card</button></div></div>
+  
+<div class="edit-card" id="bonusBuilder"><h3>③ ✨ Mystery Bonus Studio</h3>
+<p class="section-note">Choose the number of bonus cards, the type of surprise, the topic on the <strong>front</strong>, and any point value. Children only learn the bonus AFTER flipping. Each bonus plays the same suspense music first.</p>
+<div class="bonus-catalog">
+<div><b>💎 Jackpot / 👑 Golden:</b> add points</div><div><b>✨ ×2:</b> double the next correct question</div>
+<div><b>🎉 Extra Turn:</b> play again</div><div><b>🛡️ Shield:</b> block the next penalty</div>
+<div><b>⏸️ Hold Up:</b> rival skips a turn</div><div><b>🎁 Pleasure to Offer:</b> give points to a rival</div>
+<div><b>🔄 Change:</b> swap team scores</div><div><b>🪄 Steal:</b> take points from a rival</div>
+<div><b>⛈️ Lose Points:</b> lose some points</div><div><b>💥 Bankrupt:</b> lose all points (unless shielded)</div>
+</div><div class="field-grid" style="margin-top:18px">
+<div class="field"><label for="bulkBonusType">Bonus type</label><select id="bulkBonusType">
+<option value="jackpot">💎 Jackpot</option><option value="golden">👑 Golden</option><option value="double">✨ ×2</option><option value="extra">🎉 Extra Turn</option><option value="shield">🛡️ Shield</option><option value="hold">⏸️ Hold Up</option><option value="gift">🎁 Pleasure to Offer</option><option value="change">🔄 Change</option><option value="steal">🪄 Steal Points</option><option value="lose">⛈️ Lose Points</option><option value="bankrupt">💥 Bankrupt</option></select></div>
+<div class="field"><label for="bulkBonusCount">How many of this bonus?</label><input id="bulkBonusCount" type="number" min="1" max="30" value="1"></div>
+<div class="field"><label for="bulkBonusTopic">Topic on front</label><input id="bulkBonusTopic" type="text" value="Vocabulary" maxlength="70"></div>
+<div class="field"><label for="bulkBonusAmount">Bonus point value (when applicable)</label><input id="bulkBonusAmount" type="number" min="1" max="500" value="50"></div>
+</div><div class="editor-actions" style="margin-top:14px"><button id="addBulkBonusBtn" class="action gold">＋ Add These Secret Bonuses</button></div>
+<div class="note-box" style="margin-top:12px">✨ <b>More exciting idea:</b> Shield blocks a future Bankrupt; ×2 waits for a correct question; Hold Up makes a rival miss a turn. Bonuses affect virtual classroom points only.</div>
+</div>
+<div class="edit-card"><h3>④ Quick Add Many Cards <span style="font-size:13px;color:#9487aa">(optional)</span></h3><p class="section-note">One question per line: <strong>Topic | Question | Marks</strong>; or a bonus: <strong>Topic | BONUS:jackpot | 50</strong>. You can edit all of them later.</p><textarea class="bulk-area" id="bulkInput" spellcheck="false" placeholder="Food | Name three fruits. | 10&#10;Colours | What colour is a banana? | 5&#10;School Objects | Spell the word 'pencil'. | 15"></textarea><div class="editor-actions" style="margin-top:10px"><button class="action gold" id="quickAddBtn">＋ Add These Cards</button></div></div>
+  <div class="edit-card"><h3>⑤ Save and Take to School</h3><p class="section-note">Save your lesson in this browser, or download an <strong>offline HTML game containing all your own questions and marks</strong>. You can also save/load a JSON lesson file.</p><div class="editor-actions"><button id="saveOnlyBtn" class="action green">✓ Save Lesson</button><button id="exportHtmlBtn" class="action primary">⬇ Download My Offline Game</button><button id="exportJsonBtn" class="action">⬇ Save Lesson JSON</button><button id="importJsonBtn" class="action">⬆ Load Lesson JSON</button><input type="file" id="jsonFile" accept=".json,application/json" hidden/><button id="demoBtn" class="action danger">↺ Restore Example Cards</button></div></div>
+  <div class="teacher-footer"><div><strong style="color:#5642ad">★ Card Quest</strong><div class="save-info">All topics, questions, bonus cards, and picture questions are teacher-editable.</div></div><div class="editor-actions"><button class="action" id="returnGameBtn">← Return to Table</button><button class="action green" id="savePlayBtn">✓ Save & Play My Lesson</button></div></div>
+</div></section>
+<footer>Made for classroom learning · Works offline in Chrome, Edge and other modern browsers · No sign-in, Wi-Fi or payment required</footer>
+</main>
+<div class="overlay" id="questionOverlay" hidden role="dialog" aria-modal="true" aria-label="Selected question card"><div class="modal-panel"><div class="modal-top"><h3 id="modalWho">Team A's card</h3><button class="close-btn" id="modalClose" title="Return this card to the table" aria-label="Close">×</button></div>
+  <div class="modal-center"><div class="flip-card" id="flipCard"><div class="flip-inner"><div class="flip-side flip-front"><div style="position:absolute;top:23px;left:29px;font-size:27px;color:var(--tone)">♠</div><div class="front-symbol">♦</div><div class="front-small">TOPIC</div><div class="front-topic" id="modalTopic">Vocabulary</div><div class="front-small">CHOOSE • REVEAL • ANSWER</div><div style="position:absolute;bottom:23px;right:29px;font-size:27px;color:var(--tone)">♥</div></div><div class="flip-side flip-back"><div class="back-topic" id="modalBackTopic">VOCABULARY</div><div class="back-number" id="modalBackNumber">CARD 01</div><div class="bonus-icon" id="bonusIcon" hidden>💎</div><div class="big-question" id="modalQuestion">Question</div><div class="question-images" id="modalQuestionImages" hidden></div><div class="zoom-hint" id="zoomHint" hidden>🔎 Tap a picture to enlarge it</div><div class="points" id="modalPoints">★ 10 POINTS</div></div></div></div></div>
+  <div id="suspenseBanner" class="suspense-banner" hidden><span class="pulse-note">♫</span><span id="suspenseText">A surprise is hiding here!</span></div><div class="modal-actions" id="preRevealButtons"><button class="action primary" id="revealBtn" style="font-size:19px;padding:13px 25px">↻ Reveal the Question</button><button class="action" id="putBackBtn">↶ Put Back on Table</button></div>
+  <div class="modal-actions" id="postRevealButtons" hidden><button class="action green" id="correctBtn">✓ Correct — Award Points</button><button class="action danger" id="incorrectBtn">× Incorrect — No Points</button><button class="action" id="putBackBtn2">↶ Put Card Back</button></div>
+  <div class="bonus-action-bar" id="bonusActionBar" hidden><p id="bonusEffectText" class="bonus-effect"></p><div id="targetChooserWrap" class="target-choice" hidden><label for="targetTeam">Choose another team:</label><select id="targetTeam"></select></div><div class="modal-actions"><button class="action gold" id="applyBonusBtn">✨ Apply This Bonus</button><button class="action" id="putBackBonusBtn">↶ Put Card Back</button></div></div><p class="hintline" id="modalHint">Only the topic is visible until the question is revealed.</p>
+</div></div>
+<div class="picture-viewer" id="pictureViewer" hidden role="dialog" aria-modal="true" aria-label="Enlarged question picture">
+ <div class="picture-viewer-top"><span id="pictureViewerTitle">Question picture 1</span><button id="closePictureViewer" aria-label="Close enlarged image">✕ Close</button></div>
+ <img id="pictureViewerImage" alt="Enlarged question picture"/>
+ <div class="picture-viewer-arrows"><button id="picturePrev" aria-label="Previous picture">← Previous</button><span id="pictureCounter">1 / 3</span><button id="pictureNext" aria-label="Next picture">Next →</button></div>
+</div>
+<div class="overlay" id="finishOverlay" hidden role="dialog" aria-modal="true" aria-label="Game finished"><div class="modal-panel"><div class="finish-icon">🏆</div><div class="finish-title">Amazing work!</div><p class="finish-text" id="finishText">Every card has been played.</p><div id="finishScores" class="finish-scores"></div><div class="modal-actions" style="margin-top:25px"><button id="finishAgainBtn" class="action green">↻ Play Again</button><button id="finishEditBtn" class="action primary">✎ New Lesson in Teacher Studio</button><button id="finishCloseBtn" class="action">View Completed Table</button></div></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script id="embeddedLesson" type="application/json">null</script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const COLORS=['#7957d5','#2393dc','#e65291','#d7811d','#159c87','#b052c9','#3780b9','#d35c56','#7f9e35','#7964bd'];
+const DEFAULT_TEAMS=['Team Blue','Team Pink','Team Green','Team Gold'];
+const BONUS={
+ jackpot:{name:'JACKPOT!',icon:'💎',info:'Add bonus points to your team.',amount:50,tone:'good'},
+ golden:{name:'GOLDEN CARD!',icon:'👑',info:'Add golden points to your team.',amount:25,tone:'good'},
+ double:{name:'×2 POWER!',icon:'✨',info:'Your next correct question earns DOUBLE points.',amount:2,tone:'good'},
+ extra:{name:'EXTRA TURN!',icon:'🎉',info:'Play again immediately with the same team.',amount:0,tone:'good'},
+ shield:{name:'SHIELD!',icon:'🛡️',info:'Protect your team from the next Bankrupt or Lose Points card.',amount:0,tone:'good'},
+ hold:{name:'HOLD UP!',icon:'⏸️',info:'Choose another team to miss its next turn.',amount:0,tone:'good',target:true},
+ gift:{name:'PLEASURE TO OFFER!',icon:'🎁',info:'Offer points from your score to another team.',amount:10,tone:'mixed',target:true},
+ change:{name:'CHANGE CARD!',icon:'🔄',info:'Swap your entire score with a team you choose.',amount:0,tone:'mixed',target:true},
+ steal:{name:'STEAL POINTS!',icon:'🪄',info:'Take points from another team and add them to yours.',amount:15,tone:'good',target:true},
+ lose:{name:'LOSE POINTS!',icon:'⛈️',info:'Lose the indicated number of points unless protected by a shield.',amount:15,tone:'bad'},
+ bankrupt:{name:'BANKRUPT!',icon:'💥',info:'Your score falls to ZERO unless you have a shield.',amount:0,tone:'bad'}
+};
+const DEMO=[
+ {topic:'Colours',question:'Name three colours you can see in the classroom.',points:10},
+ {topic:'Food',question:'Name four fruits in English.',points:15},
+ {topic:'School Objects',question:'Spell PENCIL aloud.',points:10},
+ {topic:'Family',question:'Name five family members.',points:15},
+ {topic:'Jobs',question:'Where does a doctor work?',points:10},
+ {topic:'Grammar',question:'Complete: She ___ (play) football every Sunday.',points:20},
+ {topic:'Countries',question:'What is the nationality of a person from Algeria?',points:10},
+ {topic:'Reading',question:'Read this sentence clearly: I enjoy learning English.',points:15},
+ {kind:'bonus',topic:'Vocabulary',bonusType:'jackpot',amount:50},
+ {kind:'bonus',topic:'Grammar',bonusType:'bankrupt',amount:0},
+ {kind:'bonus',topic:'Hobbies',bonusType:'double',amount:2},
+ {kind:'bonus',topic:'School Life',bonusType:'golden',amount:25},
+ {kind:'bonus',topic:'Daily Routines',bonusType:'extra',amount:0},
+ {kind:'bonus',topic:'Places',bonusType:'gift',amount:10}
+];
+const copy=o=>JSON.parse(JSON.stringify(o));
+let SEED=null;try{const txt=$('embeddedLesson').textContent.trim();if(txt&&txt!=='null')SEED=JSON.parse(txt)}catch(e){console.warn('Could not read embedded lesson',e)}
+const base=()=>({id:'cardquest-surprise-v4-pics',title:'Card Quest — Mystery Bonus Challenge',teamCount:2,teamNames:DEFAULT_TEAMS.slice(),suspense:true,cards:DEMO.map(x=>({...x,kind:x.kind||'question',images:Array.isArray(x.images)?x.images:[]}))});
+function normalise(raw){
+ if(!raw||!Array.isArray(raw.cards))throw Error('Not a Card Quest lesson.');
+ let obj={id:String(raw.id||'lesson'),title:String(raw.title||'English Card Challenge').slice(0,90),teamCount:Math.max(1,Math.min(4,Number(raw.teamCount)||2)),teamNames:Array.isArray(raw.teamNames)?raw.teamNames.map(x=>String(x).slice(0,30)):DEFAULT_TEAMS.slice(),suspense:raw.suspense!==false,cards:raw.cards.slice(0,100).map(c=>{
+  let kind=c.kind==='bonus'?'bonus':'question',bonusType=BONUS[c.bonusType]?c.bonusType:'golden';
+  return{kind,topic:String(c.topic??'').slice(0,70),question:String(c.question??'').slice(0,700),imageLimit:Math.max(1,Math.min(4,Number(c.imageLimit)||4)),images:Array.isArray(c.images)?c.images.filter(x=>typeof x==='string').slice(0,Math.max(1,Math.min(4,Number(c.imageLimit)||4))):[],points:Math.max(1,Math.min(100,Number(c.points)||10)),bonusType,amount:Math.max(0,Math.min(500,Number(c.amount??BONUS[bonusType].amount)||0))}
+ })};
+ if(!obj.cards.length)throw Error('At least one card is required.');while(obj.teamNames.length<4)obj.teamNames.push(DEFAULT_TEAMS[obj.teamNames.length]);return obj;
+}
+function localGet(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}}
+function localSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.warn('Local storage unavailable; export your lesson',e)}}
+let config;try{config=normalise(SEED&&SEED.config?SEED.config:base())}catch{config=normalise(base())}
+const CONFIG_KEY='cardquest_config_'+config.id;
+try{const stored=localGet(CONFIG_KEY);if(stored)config=normalise(stored)}catch{}
+const STATE_KEY='cardquest_state_'+config.id;
+function shuffled(n){let a=Array.from({length:n},(_,i)=>i);for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeState(){return{used:{},scores:Array(config.teamCount).fill(0),turn:0,order:shuffled(config.cards.length),double:Array(config.teamCount).fill(false),shield:Array(config.teamCount).fill(false),skip:Array(config.teamCount).fill(0),history:[]}}
+function stateValid(s){return s&&Array.isArray(s.scores)&&s.scores.length===config.teamCount&&Array.isArray(s.order)&&s.order.length===config.cards.length&&new Set(s.order).size===config.cards.length&&s.order.every(x=>Number.isInteger(x)&&x>=0&&x<config.cards.length)&&s.used&&typeof s.used==='object'&&Number.isInteger(s.turn)&&s.turn>=0&&s.turn<config.teamCount}
+let game=localGet(STATE_KEY);if(!stateValid(game))game=makeState();
+for(const [key,fallback] of [['double',false],['shield',false],['skip',0]])if(!Array.isArray(game[key])||game[key].length!==config.teamCount)game[key]=Array(config.teamCount).fill(fallback);
+if(!Array.isArray(game.history))game.history=[];
+let draft=copy(config),selectedIndex=null,muted=false,audioCtx=null,toastTimer=0,suspenseTimer=0,cardRevealed=false;
+const toneFor=t=>{let h=0;for(let ch of String(t||'').toLowerCase())h=(h*31+ch.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
+function el(tag,cls,content){let n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=String(content);return n}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('visible'),3400)}
+function persist(){localSet(CONFIG_KEY,config);saveState()}
+function saveState(){localSet(STATE_KEY,game)}
+function note(freq,delay=0,dur=.16,wave='sine',gain=.08){
+ if(muted)return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audioCtx=audioCtx||new Audio();if(audioCtx.state==='suspended')audioCtx.resume();let t=audioCtx.currentTime+delay;
+ const osc=audioCtx.createOscillator(),amp=audioCtx.createGain();osc.type=wave;osc.frequency.setValueAtTime(freq,t);amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(gain,t+.013);amp.gain.exponentialRampToValueAtTime(.0001,t+dur);osc.connect(amp);amp.connect(audioCtx.destination);osc.start(t);osc.stop(t+dur+.015)
+ }catch(e){}
+}
+function playSound(type){
+ const sounds={flip:[[440,0,.09],[630,.09,.13]],yes:[[523,0,.12],[659,.10,.12],[784,.20,.13],[1047,.32,.29]],no:[[370,0,.17],[270,.18,.28]],good:[[440,0,.10],[554,.11,.11],[659,.22,.11],[880,.34,.12],[1046,.47,.34]],bad:[[400,0,.18],[320,.20,.19],[250,.42,.28]],mystery:[[370,0,.12],[466,.18,.13],[523,.38,.12],[466,.57,.14],[587,.78,.12],[622,.98,.12],[740,1.19,.10],[622,1.35,.14],[785,1.55,.18],[880,1.76,.25]]};
+ (sounds[type]||sounds.flip).forEach(([freq,delay,dur])=>note(freq,delay,dur,type==='bad'?'triangle':type==='mystery'?'sawtooth':'sine',type==='mystery'?.048:.085));
+}
+function setView(page){closeCard();let show=page==='play';$('playScreen').hidden=!show;$('editScreen').hidden=show;$('navPlay').classList.toggle('active',show);$('navEdit').classList.toggle('active',!show);window.scrollTo(0,0);if(show)renderGame();else renderEditor()}
+function renderGame(){
+ $('lessonTitle').textContent=config.title;
+ let used=Object.keys(game.used).length,total=config.cards.length;
+ $('countInfo').textContent=`${total-used} / ${total} cards remaining`;
+ $('turnInfo').textContent=`🎤 ${config.teamNames[game.turn]} plays next — select a topic!`;
+ $('nextTeamBtn').disabled=config.teamCount===1;$('undoBtn').disabled=!game.history.length;
+ $('scoreRow').replaceChildren();let cs=['#5ca9ff','#ff82c1','#5dcfa4','#f3c455'];
+ for(let i=0;i<config.teamCount;i++){
+  const chip=el('div','team-chip'+(game.turn===i?' active':''));chip.setAttribute('aria-label',`${config.teamNames[i]}: ${game.scores[i]} points`);
+  const icon=el('div','token','★');icon.style.setProperty('--token',cs[i]);
+  let info=el('div');let label=el('span','team-name',config.teamNames[i]);if(i===game.turn)label.append(el('span','current-tag','YOUR TURN'));
+  info.append(label,el('div','team-score',game.scores[i]+' pts'));
+  const perks=el('div','perks');if(game.double[i])perks.append(el('span','perk','×2 NEXT'));if(game.shield[i])perks.append(el('span','perk shield','🛡️ SHIELD'));if(game.skip[i])perks.append(el('span','perk skip','⏸️ SKIP NEXT'));
+  info.append(perks);chip.append(icon,info);$('scoreRow').append(chip);
+ }
+ const grid=$('cardsGrid');grid.replaceChildren();
+ for(const idx of game.order){
+  const c=config.cards[idx],done=game.used[idx];
+  const b=el('button','play-card'+(done?' used '+(done.correct?'correct':'wrong'):''));b.type='button';b.disabled=Boolean(done);b.style.setProperty('--tone',toneFor(c.topic));b.title=done?'This card is already used':'Choose a '+c.topic+' card';b.setAttribute('aria-label',done?`Used ${c.topic} card`:`Choose a ${c.topic} card`);
+  let core=el('div','card-core');core.append(el('span','suit tl','♠'),el('div','card-badge','CARD QUEST'),el('div','card-emblem','♦'),el('div','topic-title',c.topic),el('span','suit br','♥'));
+  b.append(core);
+  if(done)b.append(el('div','stamped',done.label||'✓ PLAYED'));
+  else b.addEventListener('click',()=>openCard(idx));grid.append(b);
+ }
+ if(!total)grid.append(el('div','empty-board','No cards. Add some in Teacher Studio.'));
+}
+function openCard(idx){
+ if(game.used[idx])return;clearTimeout(suspenseTimer);selectedIndex=idx;cardRevealed=false;
+ const c=config.cards[idx];$('flipCard').classList.remove('flipped','bonus-glow');$('flipCard').style.setProperty('--tone',toneFor(c.topic));
+ $('modalWho').textContent=`${config.teamNames[game.turn]} · Choose your mystery card`;
+ $('modalTopic').textContent=c.topic;$('modalBackTopic').textContent=c.topic;
+ $('modalBackNumber').textContent=`CARD ${String(idx+1).padStart(2,'0')}`;
+ $('bonusIcon').hidden=true;$('modalQuestion').textContent='';setQuestionImages([]);$('modalPoints').textContent='';
+ $('preRevealButtons').hidden=false;$('postRevealButtons').hidden=true;$('bonusActionBar').hidden=true;$('suspenseBanner').hidden=true;
+ $('revealBtn').disabled=false;$('revealBtn').textContent='↻ Reveal the Card';
+ $('modalHint').textContent='The front shows only the topic. The surprise is hidden.';
+ $('questionOverlay').hidden=false;
+ if(c.kind==='bonus'&&config.suspense){
+  $('suspenseBanner').hidden=false;$('suspenseText').textContent='🎶 BONUS ALERT! Good luck… or bad luck?';
+  $('flipCard').classList.add('bonus-glow');$('revealBtn').disabled=true;$('revealBtn').textContent='♫ Suspense music is playing…';
+  playSound('mystery');suspenseTimer=setTimeout(()=>{
+   if(selectedIndex!==idx)return;
+   $('revealBtn').disabled=false;$('revealBtn').textContent='✨ Reveal the Mystery Bonus';$('suspenseText').textContent='✨ The suspense is over. Flip to find out!';
+   $('revealBtn').focus();
+  },2200);
+ }else{playSound('flip');$('revealBtn').focus()}
+}
+function reveal(){
+ if(selectedIndex===null||cardRevealed||$('revealBtn').disabled)return;
+ const c=config.cards[selectedIndex];cardRevealed=true;clearTimeout(suspenseTimer);$('flipCard').classList.add('flipped');$('flipCard').classList.remove('bonus-glow');
+ $('preRevealButtons').hidden=true;$('suspenseBanner').hidden=true;
+ $('modalWho').textContent=`${config.teamNames[game.turn]} · Card ${String(selectedIndex+1).padStart(2,'0')}`;
+ if(c.kind==='question'){
+  $('modalQuestion').textContent=(c.question||'').trim();setQuestionImages(c.images);$('modalPoints').textContent=`★ ${c.points} ${c.points===1?'POINT':'POINTS'}`;
+  $('postRevealButtons').hidden=false;$('bonusActionBar').hidden=true;
+  $('modalHint').textContent='Teacher: choose Correct or Incorrect to score and lock this card.';playSound('flip');setTimeout(()=>$('correctBtn').focus(),450);
+ }else{
+  const spec=BONUS[c.bonusType];$('bonusIcon').hidden=false;$('bonusIcon').textContent=spec.icon;
+  $('modalQuestion').textContent=spec.name;$('modalPoints').textContent=bonusPointsText(c);
+  $('postRevealButtons').hidden=true;$('bonusActionBar').hidden=false;
+  $('bonusEffectText').textContent=bonusDescription(c);
+  const need=Boolean(spec.target);$('targetChooserWrap').hidden=!need;
+  if(need){$('targetTeam').replaceChildren();for(let i=0;i<config.teamCount;i++)if(i!==game.turn){let op=document.createElement('option');op.value=String(i);op.textContent=config.teamNames[i];$('targetTeam').append(op)}}
+  setQuestionImages([]);$('modalHint').textContent='The teacher applies this bonus. Points and turns update automatically.';
+  playSound(spec.tone==='bad'?'bad':'good');setTimeout(()=>$('applyBonusBtn').focus(),500);
+ }
+}
+function bonusPointsText(c){let t=c.bonusType,a=Number(c.amount)||0;return t==='jackpot'||t==='golden'?`★ +${a} POINTS`:t==='lose'?`−${a} POINTS`:t==='gift'?`GIVE ${a} POINTS`:t==='steal'?`TAKE ${a} POINTS`:t==='double'?'×2 NEXT ANSWER':'MYSTERY BONUS'}
+function bonusDescription(c){const spec=BONUS[c.bonusType];let t=c.bonusType,a=Number(c.amount)||0;return t==='jackpot'||t==='golden'?`Your team receives +${a} points!`:t==='lose'?`Your team loses up to ${a} points (a shield blocks this).`:t==='gift'?`Choose a team and GIVE them up to ${a} of your points.`:t==='steal'?`Choose a team and TAKE up to ${a} of their points.`:spec.info}
+function closeCard(){closePictureViewer();clearTimeout(suspenseTimer);selectedIndex=null;cardRevealed=false;$('questionOverlay').hidden=true}
+function snapshot(){game.history.push(copy({used:game.used,scores:game.scores,turn:game.turn,order:game.order,double:game.double,shield:game.shield,skip:game.skip}));if(game.history.length>80)game.history.shift()}
+function advanceTeam(extra=false){if(config.teamCount===1||extra)return;let steps=0;do{game.turn=(game.turn+1)%config.teamCount;if(game.skip[game.turn]){game.skip[game.turn]--;steps++}else return}while(steps<config.teamCount);}
+function afterCard(message,good){closeCard();saveState();renderGame();toast(message);playSound(good?'yes':'no');if(Object.keys(game.used).length===config.cards.length)setTimeout(showFinish,750)}
+function resolve(correct){
+ if(selectedIndex===null||!cardRevealed||config.cards[selectedIndex].kind!=='question')return;
+ const idx=selectedIndex,pts=config.cards[idx].points,team=game.turn;snapshot();let earned=0;
+ if(correct){earned=pts*(game.double[team]?2:1);game.scores[team]+=earned;game.double[team]=false}
+ game.used[idx]={correct,team,points:earned,label:correct?`✓ +${earned} PTS`:'✕ USED'};
+ advanceTeam();afterCard(correct?`Correct! +${earned} points for ${config.teamNames[team]}!`:'Good try! This card is now used.',correct)
+}
+function applyBonus(){
+ if(selectedIndex===null||!cardRevealed)return;const idx=selectedIndex,c=config.cards[idx];if(c.kind!=='bonus')return;
+ const spec=BONUS[c.bonusType];const current=game.turn;let target=Number($('targetTeam').value);
+ if(spec.target&&!(target>=0&&target<config.teamCount&&target!==current))return toast('Choose another team before applying this bonus.');
+ snapshot();const amount=Number(c.amount)||0;let msg='',positive=true,extra=false;
+ switch(c.bonusType){
+  case 'jackpot':case 'golden':game.scores[current]+=amount;msg=`${spec.name} +${amount} points!`;break;
+  case 'double':game.double[current]=true;msg='×2 ACTIVE! The next correct question earns double points.';break;
+  case 'extra':extra=true;msg='EXTRA TURN! The same team plays again.';break;
+  case 'shield':game.shield[current]=true;msg='SHIELD ACTIVE! Your next penalty is blocked.';break;
+  case 'hold':game.skip[target]++;msg=`HOLD UP! ${config.teamNames[target]} misses its next turn.`;break;
+  case 'gift':{let g=Math.min(amount,game.scores[current]);game.scores[current]-=g;game.scores[target]+=g;msg=`GIFT! ${config.teamNames[target]} receives ${g} points.`;break}
+  case 'change':{[game.scores[current],game.scores[target]]=[game.scores[target],game.scores[current]];msg=`CHANGE! ${config.teamNames[current]} swapped scores with ${config.teamNames[target]}.`;break}
+  case 'steal':{let g=Math.min(amount,game.scores[target]);game.scores[target]-=g;game.scores[current]+=g;msg=`STEAL! ${config.teamNames[current]} takes ${g} points from ${config.teamNames[target]}.`;break}
+  case 'lose':if(game.shield[current]){game.shield[current]=false;msg='🛡️ Your shield blocked the point penalty!'}else{let loss=Math.min(amount,game.scores[current]);game.scores[current]-=loss;msg=`OH NO! −${loss} points!`;positive=false}break;
+  case 'bankrupt':if(game.shield[current]){game.shield[current]=false;msg='🛡️ Your shield blocked BANKRUPT!'}else{game.scores[current]=0;msg='BANKRUPT! Your team score is now zero.';positive=false}break;
+ }
+ game.used[idx]={correct:positive,team:current,points:0,label:'★ BONUS USED'};
+ advanceTeam(extra);afterCard(msg,positive);
+}
+function undo(){let last=game.history.pop();if(!last)return;for(let key of ['used','scores','turn','order','double','shield','skip'])game[key]=last[key];saveState();renderGame();toast('Last card result undone!')}
+function nextTeam(){if(config.teamCount===1)return;advanceTeam();saveState();renderGame();playSound('flip')}
+function shuffleBoard(){const open=game.order.filter(i=>!game.used[i]),closed=game.order.filter(i=>game.used[i]);for(let i=open.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[open[i],open[j]]=[open[j],open[i]]}game.order=[...open,...closed];saveState();renderGame();toast('Unused cards shuffled!')}
+function resetGame(){if(Object.keys(game.used).length&&!confirm('Start a new round? All cards, bonuses and team scores will reset.'))return;game=makeState();saveState();renderGame();toast('New round ready!')}
+function showFinish(){if(Object.keys(game.used).length!==config.cards.length)return;let max=Math.max(...game.scores),winners=game.scores.map((p,i)=>p===max?config.teamNames[i]:null).filter(Boolean);$('finishText').textContent=config.teamCount===1?`Fantastic! You earned ${max} points!`:winners.length===1?`🏆 ${winners[0]} wins with ${max} points!`:`🏆 Tie! ${winners.join(' and ')} have ${max} points.`;let p=$('finishScores');p.replaceChildren();for(let i=0;i<config.teamCount;i++)p.append(el('div','',`${config.teamNames[i]}: ${game.scores[i]} ★`));$('finishOverlay').hidden=false;playSound('good');confetti()}
+function confetti(){const cs=['#ffdd6d','#e35b9f','#54bdea','#b392ff','#68d8a3'];for(let i=0;i<50;i++){let p=el('div','confetti-piece');p.style.left=Math.random()*100+'vw';p.style.background=cs[i%cs.length];p.style.animationDelay=Math.random()*1.2+'s';p.style.animationDuration=2.4+Math.random()*1.5+'s';document.body.append(p);setTimeout(()=>p.remove(),5100)}}
+function closeFinish(){$('finishOverlay').hidden=true}
+// TEACHER STUDIO
+function readMainFields(){draft.title=$('gameTitleInput').value.trim();draft.teamCount=Number($('teamCountInput').value);draft.suspense=$('suspenseInput').checked;$('teamNames').querySelectorAll('input[data-team]').forEach(inp=>draft.teamNames[Number(inp.dataset.team)]=inp.value.trim())}
+function renderTeams(){$('teamNames').replaceChildren();for(let i=0;i<draft.teamCount;i++){const f=el('div','field'),lbl=el('label','',`Team ${i+1} name`),inp=el('input');inp.maxLength=30;inp.value=draft.teamNames[i]||DEFAULT_TEAMS[i];inp.dataset.team=i;inp.addEventListener('input',()=>draft.teamNames[i]=inp.value);f.append(lbl,inp);$('teamNames').append(f)}}
+function renderEditor(){$('gameTitleInput').value=draft.title;$('teamCountInput').value=draft.teamCount;$('cardCountInput').value=draft.cards.length;$('suspenseInput').checked=draft.suspense;renderTeams();renderCardEditors()}
+function field(labelText,input,klass=''){let wrap=el('div','field '+klass);wrap.append(el('label','',labelText),input);return wrap}
+function inp(type,value,change){const x=el(type==='textarea'?'textarea':'input');if(type!=='textarea')x.type=type;x.value=value;x.addEventListener('input',()=>change(x.value));return x}
+function selectControl(options,value,handler){const x=el('select');for(let [key,label]of options){let op=el('option','',label);op.value=key;x.append(op)}x.value=value;x.addEventListener('change',()=>handler(x.value));return x}
+function readAsDataURL(file){return new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(String(fr.result||''));fr.onerror=()=>reject(fr.error||new Error('Could not read image'));fr.readAsDataURL(file)})}
+async function makeOfflinePicture(file){
+ const raw=await readAsDataURL(file);
+ // Reduce high-resolution photo size so many pictures can fit in an offline exported HTML file.
+ try{
+  if(file.type==='image/svg+xml')return raw;
+  const img=new Image();img.src=raw;await img.decode();
+  const scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+  const webp=canvas.toDataURL('image/webp',.84);
+  return webp.startsWith('data:image/webp')?webp:raw;
+ }catch{return raw}
+}
+async function addImagesToCard(index,fileList){
+ const files=Array.from(fileList||[]).filter(f=>f&&String(f.type||'').startsWith('image/'));if(!files.length)return;
+ const existing=Array.isArray(draft.cards[index].images)?draft.cards[index].images:[];
+ const limit=Math.max(1,Math.min(4,Number(draft.cards[index].imageLimit)||4));
+ const room=Math.max(0,limit-existing.length);if(!room)return toast(`This card allows ${limit} picture${limit===1?'':'s'}. Remove one or increase the limit.`);
+ const chosen=files.slice(0,room);
+ try{const urls=await Promise.all(chosen.map(makeOfflinePicture));draft.cards[index].images=[...existing,...urls.filter(Boolean)].slice(0,limit);renderCardEditors();toast(`${urls.length} picture${urls.length>1?'s':''} added to card ${index+1}.`)}catch(e){alert('Could not read one of the images. Please try again.')}
+}
+function renderImagePreview(index,container){
+ container.replaceChildren();const c=draft.cards[index];const images=Array.isArray(c.images)?c.images:[];
+ if(!images.length){container.append(el('div','mini-note','No picture yet. Use a text question, pictures only, or both.'));return}
+ images.forEach((src,imgIndex)=>{const box=el('div','image-preview');const img=el('img');img.src=src;img.alt=`Card ${index+1} picture ${imgIndex+1}`;const btn=el('button','','×');btn.type='button';btn.title='Remove this picture';btn.setAttribute('aria-label',`Remove picture ${imgIndex+1}`);btn.onclick=()=>{draft.cards[index].images.splice(imgIndex,1);renderCardEditors()};box.append(img,btn);container.append(box)});
+ container.append(el('div','mini-note',`${images.length} of ${c.imageLimit||4} pictures added. Pictures appear only after the card flips.`));
+}
+let viewerPictures=[],viewerIndex=0;
+function updatePictureViewer(){
+ const src=viewerPictures[viewerIndex];if(!src)return;
+ $('pictureViewerImage').src=src;$('pictureViewerImage').alt=`Enlarged question picture ${viewerIndex+1}`;
+ $('pictureViewerTitle').textContent=`Question picture ${viewerIndex+1}`;
+ $('pictureCounter').textContent=`${viewerIndex+1} / ${viewerPictures.length}`;
+ $('picturePrev').disabled=viewerPictures.length<2;$('pictureNext').disabled=viewerPictures.length<2;
+}
+function openPictureViewer(index){if(!viewerPictures.length)return;viewerIndex=index;$('pictureViewer').hidden=false;updatePictureViewer();$('closePictureViewer').focus()}
+function closePictureViewer(){if($('pictureViewer').hidden)return;$('pictureViewer').hidden=true;$('pictureViewerImage').removeAttribute('src')}
+function setQuestionImages(images){
+ const wrap=$('modalQuestionImages');wrap.replaceChildren();viewerPictures=Array.isArray(images)?images.filter(Boolean):[];
+ wrap.hidden=!viewerPictures.length;$('zoomHint').hidden=!viewerPictures.length;
+ $('flipCard').classList.toggle('has-pictures',viewerPictures.length>0);
+ wrap.dataset.count=String(viewerPictures.length);
+ viewerPictures.forEach((src,i)=>{const btn=el('button');btn.type='button';btn.title=`Enlarge picture ${i+1}`;btn.setAttribute('aria-label',`Enlarge picture ${i+1}`);btn.onclick=()=>openPictureViewer(i);const img=el('img');img.src=src;img.alt=`Question picture ${i+1}`;btn.append(img);wrap.append(btn)})
+}
+
+function renderCardEditors(){
+ let parent=$('cardEditList');parent.replaceChildren();$('editorCount').textContent=`${draft.cards.length} cards · ${draft.cards.filter(x=>x.kind==='bonus').length} bonuses`;$('cardCountInput').value=draft.cards.length;
+ draft.cards.forEach((c,i)=>{
+  const row=el('div','card-edit-row '+(c.kind==='bonus'?'bonus-editor':''));row.dataset.index=i;let head=el('div','card-edit-head');head.append(el('span','card-num',`${c.kind==='bonus'?'✨':'♠'} CARD ${String(i+1).padStart(2,'0')}`));
+  const tools=el('div');let dup=el('button','tiny-btn','⧉ Duplicate');dup.type='button';dup.onclick=()=>{if(draft.cards.length>=100)return toast('Maximum 100 cards.');draft.cards.splice(i+1,0,copy(c));renderCardEditors()};
+  let del=el('button','tiny-btn delete','✕ Remove');del.type='button';del.onclick=()=>{if(draft.cards.length<=1)return toast('At least one card is required.');draft.cards.splice(i,1);renderCardEditors()};tools.append(dup,del);head.append(tools);row.append(head);
+  let fields=el('div','entry-fields');
+  const kind=selectControl([['question','❓ Question Card'],['bonus','✨ Mystery Bonus Card']],c.kind,v=>{draft.cards[i].kind=v;renderCardEditors()});fields.append(field('Card type',kind));
+  const topic=inp('text',c.topic,v=>c.topic=v);topic.placeholder='E.g. Grammar, Family, Hobbies';topic.maxLength=70;fields.append(field('Topic (visible on first face)',topic));
+  if(c.kind==='question'){
+   const points=inp('number',c.points,v=>c.points=v);points.min=1;points.max=100;points.step=1;fields.append(field('Marks for correct answer',points));
+   const question=inp('textarea',c.question||'',v=>c.question=v);question.maxLength=700;question.placeholder='Write any question for your pupils here, or leave it empty if the card uses pictures only...';fields.append(field('Question text (revealed on second face)',question,'question-field'));
+   const imageLimit=selectControl([[1,'1 picture'],[2,'2 pictures'],[3,'3 pictures'],[4,'4 pictures']],String(c.imageLimit||4),value=>{
+     const limit=Number(value),count=(c.images||[]).length;
+     if(count>limit&&!confirm(`This card currently has ${count} pictures. Reduce to ${limit} and remove the last ${count-limit}?`)){renderCardEditors();return}
+     c.imageLimit=limit;c.images=(c.images||[]).slice(0,limit);renderCardEditors()
+    });
+    fields.append(field('Picture slots for this card',imageLimit));
+    const uploadWrap=el('div','upload-box question-field');
+   const uploadLabel=el('label','', 'Upload question picture(s)');
+   const uploadInput=el('input');uploadInput.type='file';uploadInput.accept='image/*';uploadInput.multiple=true;uploadInput.addEventListener('change',async()=>{await addImagesToCard(i,uploadInput.files);uploadInput.value='' });
+   const uploadHelp=el('div','upload-help',`Upload up to ${c.imageLimit||4} pictures on this card (you control the slots above). Perfect for school objects, animals, food or matching activities. Images are saved in the offline game.`);
+   const preview=el('div','image-preview-grid');
+   renderImagePreview(i,preview);
+   uploadWrap.append(uploadLabel,uploadInput,uploadHelp,preview);
+   fields.append(uploadWrap);
+  }else{
+   const bonusSel=selectControl(Object.entries(BONUS).map(([key,val])=>[key,val.icon+' '+val.name]),c.bonusType,v=>{c.bonusType=v;c.amount=BONUS[v].amount;renderCardEditors()});fields.append(field('Mystery bonus',bonusSel,'question-field'));
+   if(['jackpot','golden','gift','steal','lose'].includes(c.bonusType)){let amount=inp('number',c.amount,v=>c.amount=v);amount.min=1;amount.max=500;amount.step=1;fields.append(field('Point value',amount))}
+   let desc=el('div','bonus-description',BONUS[c.bonusType].info);fields.append(desc);
+  }
+  row.append(fields);parent.append(row);
+ });
+}
+function addCard(kind='question'){if(draft.cards.length>=100)return toast('Maximum 100 cards.');draft.cards.push({kind,topic:kind==='bonus'?'Vocabulary':'',question:'',images:[],imageLimit:4,points:10,bonusType:'jackpot',amount:50});renderCardEditors();$('cardEditList').lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'})}
+function applyCount(){let n=Number($('cardCountInput').value);if(!Number.isInteger(n)||n<1||n>100)return toast('Choose 1–100 cards.');let old=draft.cards.length;if(n<old){if(!confirm(`Remove the last ${old-n} card(s) from this draft?`)){$('cardCountInput').value=old;return}draft.cards=draft.cards.slice(0,n)}else while(draft.cards.length<n)draft.cards.push({kind:'question',topic:'',question:'',images:[],imageLimit:4,points:10,bonusType:'golden',amount:25});renderCardEditors();toast(`Your table has ${n} cards.`)}
+function addBonuses(){readMainFields();const type=$('bulkBonusType').value,n=Number($('bulkBonusCount').value),topic=$('bulkBonusTopic').value.trim()||'Vocabulary',amount=Number($('bulkBonusAmount').value);if(!Number.isInteger(n)||n<1||n>30)return toast('Choose 1–30 bonus cards to add.');if(draft.cards.length+n>100)return toast('Maximum 100 cards.');if(!topic)return toast('Write a front-face topic.');if(!Number.isInteger(amount)||amount<1||amount>500)return toast('Point values must be from 1 to 500.');for(let i=0;i<n;i++)draft.cards.push({kind:'bonus',topic:topic.slice(0,70),question:'',points:10,bonusType:type,amount:['jackpot','golden','gift','steal','lose'].includes(type)?amount:BONUS[type].amount});renderCardEditors();toast(`${n} ${BONUS[type].name} cards added. Their bonus will stay hidden from pupils.`)}
+function quickAdd(){let raw=$('bulkInput').value.trim();if(!raw)return toast('Paste at least one line first.');let rows=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),added=[];for(let row of rows){let p=row.split('|').map(x=>x.trim());if(p.length<2||!p[0]||!p[1])return toast('Format: Topic | Question | Marks OR Topic | BONUS:jackpot | 50');let m=p[1].match(/^BONUS\s*:\s*(\w+)$/i);if(m){let type=m[1].toLowerCase();if(!BONUS[type])return toast(`Unknown bonus: ${type}`);let a=Number(p[2]||BONUS[type].amount);if(!Number.isInteger(a)||a<0||a>500)return toast('Bonus points must be 0–500.');added.push({kind:'bonus',topic:p[0].slice(0,70),question:'',points:10,bonusType:type,amount:a});}else{let pts=Number(p[2]||10);if(!Number.isInteger(pts)||pts<1||pts>100)return toast('Question marks must be from 1 to 100.');added.push({kind:'question',topic:p[0].slice(0,70),question:p[1].slice(0,700),images:[],imageLimit:4,points:pts,bonusType:'golden',amount:25})}}
+ if(draft.cards.length+added.length>100)return toast('Maximum 100 cards.');draft.cards.push(...added);$('bulkInput').value='';renderCardEditors();toast(`${added.length} cards added!`)}
+function validatedDraft(){readMainFields();if(!draft.title)throw Error('Write a lesson title.');for(let i=0;i<draft.teamCount;i++)if(!draft.teamNames[i]?.trim())throw Error('Name Team '+(i+1));if(!draft.cards.length)throw Error('Add at least one card.');for(let i=0;i<draft.cards.length;i++){let c=draft.cards[i];c.topic=String(c.topic||'').trim();if(!c.topic)throw Error(`Card ${i+1}: write its topic.`);if(c.kind==='question'){c.question=String(c.question||'').trim();c.imageLimit=Math.max(1,Math.min(4,Number(c.imageLimit)||4));c.images=Array.isArray(c.images)?c.images.filter(x=>typeof x==='string'&&x).slice(0,c.imageLimit):[];c.points=Number(c.points);if(!c.question&&c.images.length===0)throw Error(`Card ${i+1}: write a question or upload at least one picture.`);if(!Number.isInteger(c.points)||c.points<1||c.points>100)throw Error(`Card ${i+1}: question marks must be 1–100.`)}else{if(!BONUS[c.bonusType])throw Error(`Card ${i+1}: choose a bonus.`);if(BONUS[c.bonusType].target&&draft.teamCount<2)throw Error(`Card ${i+1}: ${BONUS[c.bonusType].name} needs at least 2 teams.`);c.amount=Number(c.amount);if(['jackpot','golden','gift','steal','lose'].includes(c.bonusType)&&(!Number.isInteger(c.amount)||c.amount<1||c.amount>500))throw Error(`Card ${i+1}: bonus amount must be 1–500.`)}}return normalise(draft)}
+function commit(play){let next;try{next=validatedDraft()}catch(e){toast('⚠ '+e.message);alert(e.message);return false}let changed=JSON.stringify(next)!==JSON.stringify(config);config=next;if(changed)game=makeState();persist();draft=copy(config);toast('Your lesson is saved!');if(play)setView('play');return true}
+function downloadBlob(name,data,type){let a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type:type||'text/plain'}));a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000)}
+function nameBase(t){return(t||'Card_Quest').replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,48)||'Card_Quest'}
+function exportGame(){let next;try{next=validatedDraft()}catch(e){toast('⚠ '+e.message);alert(e.message);return}next.id='surprise_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8);let embedded=$('embeddedLesson'),old=embedded.textContent;embedded.textContent=JSON.stringify({config:next}).replace(/</g,'\\u003c');let output='<!DOCTYPE html>\n'+document.documentElement.outerHTML;embedded.textContent=old;downloadBlob(nameBase(next.title)+'_OFFLINE.html',output,'text/html;charset=utf-8');toast('Personalised offline game downloaded!')}
+function exportJson(){let data;try{data=validatedDraft()}catch(e){toast('⚠ '+e.message);alert(e.message);return}downloadBlob(nameBase(data.title)+'_LESSON.json',JSON.stringify(data,null,2),'application/json');toast('Lesson backup saved.')}
+async function importJson(file){if(!file)return;try{let raw=JSON.parse(await file.text());draft=normalise(raw);draft.id=config.id;renderEditor();toast('Lesson loaded. Click Save & Play.')}catch(e){alert('Could not read this lesson: '+e.message)}finally{$('jsonFile').value=''}}
+function restoreDemo(){if(!confirm('Load the example questions and bonus cards? This changes your unsaved editor draft.'))return;draft=base();draft.id=config.id;renderEditor();toast('Examples loaded in the editor.')}
+$('navPlay').addEventListener('click',()=>setView('play'));
+$('navEdit').addEventListener('click',()=>{draft=copy(config);setView('edit')});
+$('soundBtn').addEventListener('click',()=>{muted=!muted;$('soundBtn').textContent=muted?'♫ Sound: OFF':'♫ Sound: ON';$('soundBtn').classList.toggle('sound-off',muted);$('soundBtn').setAttribute('aria-pressed',String(!muted));if(!muted)playSound('flip')});
+$('nextTeamBtn').addEventListener('click',nextTeam);$('shuffleBtn').addEventListener('click',shuffleBoard);$('resetBtn').addEventListener('click',resetGame);$('undoBtn').addEventListener('click',undo);
+$('modalClose').addEventListener('click',closeCard);$('putBackBtn').addEventListener('click',closeCard);$('putBackBtn2').addEventListener('click',closeCard);$('putBackBonusBtn').addEventListener('click',closeCard);
+$('revealBtn').addEventListener('click',reveal);$('correctBtn').addEventListener('click',()=>resolve(true));$('incorrectBtn').addEventListener('click',()=>resolve(false));$('applyBonusBtn').addEventListener('click',applyBonus);
+$('questionOverlay').addEventListener('click',e=>{if(e.target===$('questionOverlay'))closeCard()});
+$('closePictureViewer').addEventListener('click',closePictureViewer);
+$('pictureViewer').addEventListener('click',e=>{if(e.target===$('pictureViewer'))closePictureViewer()});
+$('picturePrev').addEventListener('click',()=>{viewerIndex=(viewerIndex-1+viewerPictures.length)%viewerPictures.length;updatePictureViewer()});
+$('pictureNext').addEventListener('click',()=>{viewerIndex=(viewerIndex+1)%viewerPictures.length;updatePictureViewer()});
+$('finishAgainBtn').addEventListener('click',()=>{closeFinish();game=makeState();saveState();renderGame();toast('New round is ready!')});$('finishEditBtn').addEventListener('click',()=>{closeFinish();draft=copy(config);setView('edit')});$('finishCloseBtn').addEventListener('click',closeFinish);
+$('teamCountInput').addEventListener('change',e=>{readMainFields();draft.teamCount=Number(e.target.value);renderTeams()});$('setCountBtn').addEventListener('click',applyCount);
+$('addCardBtn').addEventListener('click',()=>addCard('question'));$('addCardBottomBtn').addEventListener('click',()=>addCard('question'));$('addBonusBtn').addEventListener('click',()=>addCard('bonus'));
+$('scrollBottomBtn').addEventListener('click',()=>$('cardEditList').lastElementChild?.scrollIntoView({behavior:'smooth',block:'center'}));$('quickAddBtn').addEventListener('click',quickAdd);$('addBulkBonusBtn').addEventListener('click',addBonuses);
+$('saveOnlyBtn').addEventListener('click',()=>commit(false));$('savePlayBtn').addEventListener('click',()=>commit(true));$('returnGameBtn').addEventListener('click',()=>setView('play'));
+$('exportHtmlBtn').addEventListener('click',exportGame);$('exportJsonBtn').addEventListener('click',exportJson);$('importJsonBtn').addEventListener('click',()=>$('jsonFile').click());$('jsonFile').addEventListener('change',e=>importJson(e.target.files[0]));$('demoBtn').addEventListener('click',restoreDemo);
+$('bulkBonusType').addEventListener('change',e=>{$('bulkBonusAmount').value=BONUS[e.target.value].amount||25});
+document.addEventListener('keydown',e=>{if(!$('pictureViewer').hidden){if(e.key==='Escape'){closePictureViewer();return}if(e.key==='ArrowRight'){viewerIndex=(viewerIndex+1)%viewerPictures.length;updatePictureViewer();return}if(e.key==='ArrowLeft'){viewerIndex=(viewerIndex-1+viewerPictures.length)%viewerPictures.length;updatePictureViewer();return}}if(e.key==='Escape'&&!$('questionOverlay').hidden)closeCard();if(e.key==='Escape'&&!$('finishOverlay').hidden)closeFinish();});
+setView('play');persist();
+})();
+</script>
+</body>
+</html>

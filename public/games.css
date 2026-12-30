@@ -1,10 +1,13 @@
 /* The games: the same exercise book as the writing lessons. */
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; padding-bottom: 1.2rem; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2rem; align-items: center; padding-bottom: .6rem; }
 .intro h1 { height: auto; font-size: 2.3rem; line-height: 1.2; text-wrap: balance; background: var(--paper); }
 .intro p { margin: .8rem 0 0; background: var(--paper); font-size: 1.2rem; }
-#demo { width: 100%; aspect-ratio: 2.1; }
-#list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1.4rem; }
-#list button { display: block; width: 100%; height: 100%; padding: .6rem .6rem .8rem; text-align: left; background: #fff; border: 0; border-radius: .2rem; box-shadow: 0 1px 6px rgb(23 48 122 / .28); }
+#demo { width: 100%; height: 12rem; }
+.page { max-width: 84rem; }
+#list h2 { margin: 1.6rem 0 1rem; width: fit-content; padding: 0 .2rem .1rem 0; font-size: 1.6rem; line-height: 1.3; background: var(--paper); border-bottom: 4px solid var(--margin); }
+#list h2:first-child { margin-top: 0; }
+#list ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1.4rem; }
+#list button { display: grid; align-content: start; width: 100%; height: 100%; padding: .6rem .6rem .8rem; text-align: left; background: #fff; border: 0; border-radius: .2rem; box-shadow: 0 1px 6px rgb(23 48 122 / .28); }
 #list button:hover { box-shadow: 0 0 0 4px var(--marker); }
 #list button:disabled { opacity: .6; cursor: progress; }
 #list img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; background: var(--rule); }

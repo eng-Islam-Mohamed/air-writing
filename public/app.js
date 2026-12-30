@@ -6,6 +6,8 @@ import { LESSONS as ALL_LESSONS, ASK, PRAISE, SAY, again, canGuess, tipText } fr
 import { voice, clip, hush, speak } from "./speech.js";
 import { layout, LINES } from "./letters.js";
 import { plan, penAt } from "./redpen.js";
+import { showDemo, showWriting } from "./demo.js";
+import { GAMES } from "./gamelist.js";
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,7 +60,31 @@ let help = 0;
 // How the word at the top looks, when the level allows it to be seen at all.
 const boardFor = (look) => (lesson.free || listening() ? "hidden" : guessing() && help < 3 ? (help ? "first" : "hidden") : look);
 
-/* ---------- Opening page ---------- */
+/* ---------- Start page ---------- */
+// Two doors: writing and games. Each shows what the hand does there, and something of what is inside.
+$("how-many").textContent = GAMES.length;
+$("some-lessons").append(...["capitals", "families", "numbers", "animals", "food", "colours"].map((id) => {
+  const card = document.createElement("i");
+  card.textContent = LESSONS.find((l) => l.id === id).sample;
+  return card;
+}));
+$("some-games").append(...["drag-match", "word-crush", "word-rain", "memory-match"].map((id) => Object.assign(new Image(), { src: `games/${id}.jpg`, alt: "" })));
+
+let films = [];
+// The address says which page is open, so the back button of the browser works too.
+function openPage() {
+  const writing = location.hash === "#write";
+  films.forEach((stop) => stop());
+  films = [];
+  $("start").hidden = writing;
+  $("writing").hidden = !writing;
+  if (writing) drawSamples();
+  else { writeTitle(); films = [showWriting($("film-write")), showDemo($("film-play"), 1.2)]; }
+  scrollTo(0, 0);
+}
+addEventListener("hashchange", () => { if (running) $("leave").click(); openPage(); });
+
+/* ---------- Choosing a lesson ---------- */
 $("lessons").innerHTML = LESSONS.map((l) =>
   `<label><input type="radio" name="lesson" value="${l.id}"><span><em aria-hidden="true">${l.sample}</em>${l.name}</span></label>`).join("");
 const choose = (name, value) => { const el = document.querySelector(`input[name=${name}][value="${value}"]`); if (el) el.checked = true; };
@@ -98,7 +124,6 @@ function drawSamples() {
     drawStrokes(c, strokes.map((l) => l.map(([x, y]) => ({ x: x * s + 4 * dpr, y: canvas.height - 6 * dpr + (y - 100) * s }))), INK, 8 * s);
   }
 }
-drawSamples();
 
 function writeTitle() {
   const canvas = $("title"), dpr = devicePixelRatio || 1, box = canvas.getBoundingClientRect();
@@ -126,7 +151,7 @@ function writeTitle() {
   };
   requestAnimationFrame(step);
 }
-writeTitle();
+openPage();
 
 $("setup").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -193,7 +218,6 @@ $("leave").addEventListener("click", () => {
   hush();
   stage.hidden = true;
   $("home").hidden = false;
-  writeTitle();
 });
 
 /* ---------- Lesson steps ---------- */

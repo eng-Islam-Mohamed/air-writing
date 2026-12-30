@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air Writing: learn to write English in the air</title>
-<meta name="description" content="Pupils write English letters and words in the air with one finger. The camera follows the hand, draws the line and checks every letter, in print or cursive. Everything runs in the browser.">
+<meta name="description" content="Pupils write English letters and words in the air with one finger. The camera follows the hand, draws the line and checks every letter, in script or cursive, and play games with their hand. Everything runs in the browser.">
 <meta name="theme-color" content="#17307a">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Air Writing: learn to write English in the air">
-<meta property="og:description" content="Raise a finger, write a word in the air, and see every letter checked. Print or cursive, right in the browser.">
+<meta property="og:description" content="Raise a finger, write a word in the air, and see every letter checked. Script or cursive, right in the browser.">
 <meta property="og:url" content="https://air-writing-studio.vercel.app/">
 <meta property="og:image" content="https://air-writing-studio.vercel.app/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,10 +19,31 @@
 <body>
 
 <main id="home">
-  <div class="page">
-    <p class="ways local"><b aria-current="page">Writing</b><a href="games.html">Games</a></p>
+  <section class="page" id="start">
     <h1><span class="sr">Air Writing</span><canvas id="title" aria-hidden="true"></canvas></h1>
-    <p class="lead">Write English in the air with your hand. The camera draws the line.</p>
+    <p class="lead">Learn English with your hand, in front of the camera.</p>
+    <div class="doors">
+      <a class="door write" href="#write">
+        <canvas id="film-write" aria-hidden="true"></canvas>
+        <h2>Write in the air</h2>
+        <p>Letters and words, in script or cursive</p>
+        <div class="inside" id="some-lessons" aria-hidden="true"></div>
+      </a>
+      <a class="door play" href="games.html">
+        <canvas id="film-play" aria-hidden="true"></canvas>
+        <h2>Play games</h2>
+        <p><span id="how-many"></span> games: take the words with two fingers</p>
+        <div class="inside" id="some-games" aria-hidden="true"></div>
+      </a>
+    </div>
+    <p class="privacy local">Camera video stays on this computer.</p>
+    <p class="privacy web">Camera video and writing stay on this device. Nothing is uploaded.
+      Built by <a href="https://mohamed-islam-showcase.vercel.app/">Mohamed Islam</a> for his father’s English classes. <a href="https://github.com/eng-Islam-Mohamed/air-writing">Source code</a></p>
+  </section>
+
+  <section class="page" id="writing" hidden>
+    <nav class="ways"><a href="#">Start page</a><b aria-current="page">Writing</b><a href="games.html">Games</a></nav>
+    <h1 class="plain">Write in the air</h1>
 
     <form id="setup">
       <div class="left">
@@ -55,7 +76,7 @@
 
       <fieldset class="styles">
         <legend>Handwriting</legend>
-        <label><input type="radio" name="style" value="print" checked><span><b>Print</b><canvas data-style="print" aria-hidden="true"></canvas></span></label>
+        <label><input type="radio" name="style" value="print" checked><span><b>Script</b><canvas data-style="print" aria-hidden="true"></canvas></span></label>
         <label><input type="radio" name="style" value="cursive"><span><b>Cursive</b><canvas data-style="cursive" aria-hidden="true"></canvas></span></label>
       </fieldset>
 
@@ -71,9 +92,8 @@
       <p id="home-note" class="note" role="alert"></p>
     </form>
     <p class="privacy local">Camera video stays on this computer. Only the drawn line is sent out, to be read.</p>
-    <p class="privacy web">Camera video and writing stay on this device. Nothing is uploaded.
-      Built by <a href="https://mohamed-islam-showcase.vercel.app/">Mohamed Islam</a> for his father’s English classes. <a href="https://github.com/eng-Islam-Mohamed/air-writing">Source code</a></p>
-  </div>
+    <p class="privacy web">Camera video and writing stay on this device. Nothing is uploaded.</p>
+  </section>
 </main>
 
 <section id="stage" hidden aria-label="Writing screen">

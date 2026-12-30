@@ -3,7 +3,7 @@ import { HandPen, Smoother } from "./hand.js";
 import { Grab, Frame, HOLD_MS, plays } from "./grab.js";
 import { Reach } from "./reach.js";
 import { drawGlove } from "./glove.js";
-import { GAMES } from "./gamelist.js";
+import { GAMES, KINDS } from "./gamelist.js";
 import { showDemo } from "./demo.js";
 import { Child } from "./child.js";
 import { voice, hush } from "./speech.js";
@@ -32,7 +32,7 @@ let game = null, reach = null, W = 0, H = 0, running = false, cameraOn = false, 
 let mark = null, trail = [], lit = [], target = null, seenAt = -Infinity, liftAt = 0, pulse = null, pose = null, view0 = "", fitAt = 0, child = null;
 
 /* ---------- The list ---------- */
-$("list").replaceChildren(...GAMES.map((g) => {
+const card = (g) => {
   const item = document.createElement("li"), button = document.createElement("button"), picture = new Image(), name = document.createElement("b"), what = document.createElement("span");
   button.type = "button";
   button.dataset.game = g.id;
@@ -44,6 +44,12 @@ $("list").replaceChildren(...GAMES.map((g) => {
   button.addEventListener("click", () => begin(g));
   item.append(button);
   return item;
+};
+$("list").replaceChildren(...Object.entries(KINDS).flatMap(([kind, title]) => {
+  const head = document.createElement("h2"), list = document.createElement("ul");
+  head.textContent = title;
+  list.append(...GAMES.filter((g) => g.kind === kind).map(card));
+  return [head, list];
 }));
 stopDemo = showDemo($("demo"));
 

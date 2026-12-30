@@ -1,6 +1,6 @@
 # Air Writing
 
-**Pupils write English in the air with one finger. The camera follows the hand, draws the line, and every letter is checked, in print or cursive.**
+**Pupils write English in the air with one finger. The camera follows the hand, draws the line, and every letter is checked, in script or cursive. Then they play games with the same hand.**
 
 [**Try it: air-writing-studio.vercel.app**](https://air-writing-studio.vercel.app) · nothing to install, nothing is uploaded · tested in Chrome
 
@@ -13,14 +13,16 @@ I built this for my father, who teaches English to young pupils. Writing on pape
 | | |
 |---|---|
 | **Follows a fast hand** | Left or right hand, near or far, about 14 ms for each camera picture on my laptop. |
-| **Print and cursive** | Every letter in both styles. Cursive is the round upright style taught in French and Algerian schools. |
+| **Script and cursive** | Every letter in both styles. Script stands for separate letters, as pupils here call it. Cursive is the round upright style taught in French and Algerian schools. |
 | **Finds the wrong letter** | Good letters turn green. The wrong one turns red, and the pupil writes only that one again. |
 | **Says why** | "It looks the other way. Turn it around." "Put the dot on top." "Join the letters." |
 | **Shows the movement** | A red pen writes the example in the order and direction taught at school, and slows down in the turns as a hand does. |
 | **Lets the pupil guess** | Only a picture is shown. The pupil thinks of the word and writes it. Help comes step by step, and less help wins more stars. |
 | **Takes the teacher's pictures** | On the teacher's computer, photos and their words become a lesson. They stay in a folder on that computer. |
-| **Plays games** | On the teacher's computer, thirteen games are played with the hand. The pupil closes two fingers on a word, carries it, and opens them to let it go. |
+| **Plays games** | My father's thirteen classroom games are played with the hand. The pupil closes two fingers on a word, carries it, and opens them to let it go. |
 | **Speaks** | A small child says each word, cheers, and comforts after a mistake. The child is not real: its voice was made by a computer. |
+
+![The start page with two doors: write in the air, and play games](docs/start.jpg)
 
 | Correct | One letter to write again |
 |---|---|
@@ -48,7 +50,7 @@ flowchart LR
 
 **Drawing the line.** Slow parts are steadied because there the shaking shows. Fast parts are left as seen. A curve through every point keeps round letters round ([`ink.js`](public/ink.js)).
 
-**Checking the writing.** There is no trained model here, only geometry. In print, the lines are shared out over the letters of the word at the lowest total cost. In cursive, the whole word is one line, so it is laid beside the example with dynamic time warping to find where each letter ends. Each letter is then compared with every accepted form of all the letters, whatever its size and slant ([`judge.js`](public/judge.js)).
+**Checking the writing.** There is no trained model here, only geometry. In script, the lines are shared out over the letters of the word at the lowest total cost. In cursive, the whole word is one line, so it is laid beside the example with dynamic time warping to find where each letter ends. Each letter is then compared with every accepted form of all the letters, whatever its size and slant ([`judge.js`](public/judge.js)).
 
 **AI as a second opinion.** On the teacher's computer, a small vision model can also read the drawn line. It is never told which word was expected, so it cannot simply agree. A second model is asked when the first one disagrees.
 
@@ -56,7 +58,7 @@ flowchart LR
 
 | | On the web | On the teacher's computer |
 |---|---|---|
-| Hand tracking, checking, lessons, voice | yes | yes |
+| Hand tracking, checking, lessons, games, voice | yes | yes |
 | AI reader and free writing | no | yes, with an OpenRouter key |
 | Lessons made from the teacher's own pictures | no | yes |
 | The child's voice | all lessons and games, and 500 more school words | also any new word: made once, then kept |

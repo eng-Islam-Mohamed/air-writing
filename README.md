@@ -4,7 +4,7 @@
 
 [**Try it: air-writing-studio.vercel.app**](https://air-writing-studio.vercel.app) · nothing to install, nothing is uploaded · tested in Chrome
 
-![A hand writes the word apple in cursive in the air, and the program answers: Excellent!](docs/demo.gif)
+![A hand writes the word apple in cursive in the air. The word turns green and stars fly.](docs/demo.gif)
 
 I built this for my father, who teaches English to young pupils. Writing on paper again and again is boring at that age. Standing up and writing a word in the air is not, and the pupil still learns the real movement of each letter.
 
@@ -28,7 +28,7 @@ I built this for my father, who teaches English to young pupils. Writing on pape
 |---|---|
 | ![The word apple in green with stars](docs/correct.jpg) | ![The pupil wrote b instead of d; only that letter is red](docs/again.jpg) |
 
-*The pictures show the real program. The hand in front of the camera is a demo film made from photos, not a pupil.*
+*The pictures show the real program. The hand in front of the camera is drawn by a computer, not a pupil.*
 
 ## How it works
 
@@ -108,7 +108,7 @@ To turn on the AI reader, copy `.env.example` to `.env` and add your own OpenRou
 
 Plain JavaScript and Node.js, with no framework and no build step.
 
-- [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) by Google, Apache License 2.0 ([licence](public/vendor/LICENSE)). The hand photos in the demo film are MediaPipe sample pictures.
+- [MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker) by Google, Apache License 2.0 ([licence](public/vendor/LICENSE)).
 - [Andika](https://software.sil.org/andika/) by SIL International, a typeface made for new readers, SIL Open Font License 1.1 ([licence](public/fonts/LICENSE)).
 - The child's voice was designed with ByteDance Seed Audio and speaks through Fish Audio S3 Pro, both through OpenRouter. No real child was recorded.
 

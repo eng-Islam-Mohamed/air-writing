@@ -6,7 +6,7 @@
 
 ![A hand writes the word apple in cursive in the air. The word turns green and stars fly.](docs/demo.gif)
 
-I built this for my father, who teaches English to young pupils. Writing on paper again and again is boring at that age. Standing up and writing a word in the air is not, and the pupil still learns the real movement of each letter.
+I built this for an English teacher with young pupils. Writing on paper again and again is boring at that age. Standing up and writing a word in the air is not, and the pupil still learns the real movement of each letter.
 
 ## What it does
 
@@ -19,7 +19,7 @@ I built this for my father, who teaches English to young pupils. Writing on pape
 | **Shows the movement** | A red pen writes the example in the order and direction taught at school, and slows down in the turns as a hand does. |
 | **Lets the pupil guess** | Only a picture is shown. The pupil thinks of the word and writes it. Help comes step by step, and less help wins more stars. |
 | **Takes the teacher's pictures** | On the teacher's computer, photos and their words become a lesson. They stay in a folder on that computer. |
-| **Plays games** | My father's thirteen classroom games are played with the hand. The pupil closes two fingers on a word, carries it, and opens them to let it go. |
+| **Plays games** | Thirteen classroom games, made by the teacher, are played with the hand. The pupil closes two fingers on a word, carries it, and opens them to let it go. |
 | **Speaks** | A small child says each word, cheers, and comforts after a mistake. The child is not real: its voice was made by a computer. |
 
 ![The start page with two doors: write in the air, and play games](docs/start.jpg)
